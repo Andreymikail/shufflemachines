@@ -1,0 +1,326 @@
+<div style="text-align: center;">
+  <h2 style="color: white;">Manguebeat</h2>
+  <!-- ALL Button -->
+  <button id="startButton" class="round-button">Start</button>
+
+<!-- Theme Selection -->
+  <div style="text-align: left; margin: 20px auto; width: 300px;color: white;">
+    <label><input type="checkbox" id="musiciansCheckbox"> Musicians &amp; Bands</label><br>
+    <label><input type="checkbox" id="thinkersCheckbox"> Thinkers, Film &amp; Producers</label><br>
+    <label><input type="checkbox" id="rootsCheckbox"> Roots &amp; Masters</label><br>
+    <label><input type="checkbox" id="albumsCheckbox"> Albums</label><br>
+    <label><input type="checkbox" id="instrumentsCheckbox"> Instruments</label><br>
+  </div>
+
+  <!-- Cards per page selection -->
+  <div>
+    <label for="cardsPerPageInput" style="color: white;">Cards per Page:</label><br>
+    <input type="number" id="cardsPerPageInput" value="5"><br><br>
+  </div>
+
+
+
+<div style="margin-top: 20px;">
+  <div style="display: flex; flex-direction: column; align-items: center;">
+    <div style="margin-bottom: 20px;">
+      <h3>Action</h3>
+      <p id="actionResult" style="color: white;">-</p>
+      <button id="shuffleActionButton" class="shuffle-button">Shuffle</button>
+    </div>
+    <br><br>
+    <div style="margin-bottom: 20px;">
+      <h3>Rules</h3>
+      <p id="rulesResult" style="color: white;">-</p>
+      <button id="shuffleRulesButton" class="shuffle-button">Shuffle</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+  <!-- Cards Display -->
+  <div id="cardsContainer" style="margin-top: 20px;"></div>
+</div>
+
+<script>
+  const actions = [
+"Caranguejos com Cérebro – Choose the attribute for every player this round.",
+"Parabólica na Lama – Look at every opponent's card before choosing an attribute.",
+"Da Lama ao Caos – The attribute is chosen at random after both cards are revealed.",
+"Maracatu Atômico – Your card gains +10 Rhythm and +10 Innovation.",
+"Baque Virado – Every allied card gains +5 Performance.",
+"Alfaia Thunder – Your opponent loses -10 to their chosen attribute.",
+"Manguetown – Every player passes a card to the player on their left.",
+"Rios, Pontes & Overdrives – Swap your card with the top card of your deck.",
+"Abril Pro Rock – Every player draws a card; you draw two.",
+"Mangue Network – Trade one card from your hand with any player.",
+"Afrociberdelia – Combine two cards from your hand and use the best value of each attribute.",
+"Heavy Guitar Riff – Performance decides this round.",
+"Sample & Loop – Repeat the effect of the last action you played.",
+"Coco de Roda – Every player reveals one card; you choose who faces you.",
+"Ciranda – No one loses cards this round.",
+"Embolada Duel – Challenge an opponent; the loser discards a random card.",
+"Frevo Jump – Your card gains +15 Performance this round.",
+"Cavalo Marinho – Your card cannot be affected by opponent actions this round.",
+"Recife Antigo – Legacy decides this round.",
+"Olinda Carnival – Every allied card gains +5 Popularity; your card gains +15.",
+"Mangrove Roots – Tradition decides this round.",
+"Crab Walk – Play sideways: the second highest attribute wins this round.",
+"Mud Bath – Every opponent loses -5 to all attributes this round.",
+"Low Tide – The lowest attribute wins this round.",
+"High Tide – Your card gains +10 to all attributes.",
+"Hunger Geography – Your opponent discards their top card.",
+"Global Village – Borrow an opponent's card for this round.",
+"Pirate Radio – Popularity decides this round.",
+"Remix – Take back any discarded card and play it immediately.",
+"Mangue Is Alive – Return a card from your discard pile to your hand.",
+"Tribute to Chico – Every allied Band card gains +10 Legacy.",
+"Local Roots, Global Sound – Your card gains +10 Tradition and +10 Innovation.",
+];
+
+  const rules = [
+`Mangue Progression 1 (Maracatu Heavy)
+Em - G - A - Em
+E minor pentatonic (E, G, A, B, D)
+E Dorian (E, F#, G, A, B, C#, D)`,
+`Mangue Progression 2 (Baião Groove)
+G - F - C - G
+G Mixolydian (G, A, B, C, D, E, F)
+C major (C, D, E, F, G, A, B)`,
+`Mangue Progression 3 (Coco Pulse)
+D - C - D - C
+D Mixolydian (D, E, F#, G, A, B, C)
+G major (G, A, B, C, D, E, F#)`,
+`Mangue Progression 4 (Ciranda Sway)
+Am - Dm - E7 - Am
+A harmonic minor (A, B, C, D, E, F, G#)
+A minor (A, B, C, D, E, F, G)`,
+`Mangue Progression 5 (Hip Hop Mangue)
+Am7 - Dm7 - Am7 - Em7
+A minor (A, B, C, D, E, F, G)
+A minor pentatonic (A, C, D, E, G)`,
+`Mangue Progression 6 (Funk Mangue)
+E7 - A7 - E7 - B7
+E blues (E, G, A, Bb, B, D)
+E Mixolydian (E, F#, G#, A, B, C#, D)`,
+`Mangue Progression 7 (Frevo Punk)
+A - D - E - A
+A major (A, B, C#, D, E, F#, G#)
+E Mixolydian (E, F#, G#, A, B, C#, D)`,
+`Mangue Progression 8 (Psychedelic Mangrove)
+Dm - C - Bb - A
+D minor (D, E, F, G, A, Bb, C)
+A Phrygian Dominant (A, Bb, C#, D, E, F, G)`,
+`Mangue Progression 9 (Forró Pé-de-Serra)
+C - G7 - C - F
+C major (C, D, E, F, G, A, B)
+G Mixolydian (G, A, B, C, D, E, F)`,
+`Mangue Progression 10 (Dub Mangue)
+Gm - Cm - Gm - D
+G minor (G, A, Bb, C, D, Eb, F)
+G harmonic minor (G, A, Bb, C, D, Eb, F#)`,
+`Mangue Progression 11 (Embolada Drive)
+E - E - D - E
+E Mixolydian (E, F#, G#, A, B, C#, D)
+E Lydian Dominant (E, F#, G#, A#, B, C#, D)`,
+`Mangue Progression 12 (Manguetown Riff)
+F#m - A - B - F#m
+F# minor pentatonic (F#, A, B, C#, E)
+F# Dorian (F#, G#, A, B, C#, D#, E)`,
+];
+
+const players = [
+{name: "Musician: Chico Science (The Crab with a Brain)", attributes: {"Songwriting": 99, "Performance": 98, Popularity: 95, Legacy: 100, Innovation: 100, "Special Ability": "Da Lama ao Caos – Turns mud into chaos: the attribute is chosen after both cards are revealed."}},
+{name: "Band: Chico Science & Nação Zumbi (The Mangue Atomic Band)", attributes: {"Songwriting": 97, "Performance": 98, Popularity: 94, Legacy: 100, Innovation: 100, "Special Ability": "Maracatu Atômico – Fuses maracatu and heavy guitars: compare two attributes and keep their sum."}},
+{name: "Band: Nação Zumbi (The Alfaia Thunder)", attributes: {"Songwriting": 92, "Performance": 97, Popularity: 88, Legacy: 96, Innovation: 95, "Special Ability": "Alfaia Wall – Every allied card gains +10 Performance this round."}},
+{name: "Musician: Jorge du Peixe (The Voice That Carried On)", attributes: {"Songwriting": 90, "Performance": 92, Popularity: 82, Legacy: 90, Innovation: 92, "Special Ability": "Carry the Torch – Return the last Musician card you lost to your hand."}},
+{name: "Musician: Lúcio Maia (The Mangue Guitar Hero)", attributes: {"Songwriting": 85, "Performance": 96, Popularity: 75, Legacy: 90, Innovation: 95, "Special Ability": "Heavy Riff – Your opponent loses -10 to their chosen attribute."}},
+{name: "Musician: Dengue (The Mangue Bass Groove)", attributes: {"Songwriting": 80, "Performance": 93, Popularity: 70, Legacy: 88, Innovation: 88, "Special Ability": "Bass Groove – Your next allied Band card gains +10 Performance."}},
+{name: "Musician: Gilmar Bolla 8 (The Alfaia Commander)", attributes: {"Songwriting": 78, "Performance": 95, Popularity: 68, Legacy: 88, Innovation: 90, "Special Ability": "Maracatu Strike – Every opponent loses -5 Performance this round."}},
+{name: "Musician: Pupilo (The Drum Machine of Recife)", attributes: {"Songwriting": 78, "Performance": 95, Popularity: 70, Legacy: 86, Innovation: 90, "Special Ability": "Beat Architect – Your card gains +10 to the attribute where it is lowest."}},
+{name: "Musician: Fred 04 (The Manifesto Writer)", attributes: {"Songwriting": 95, "Performance": 85, Popularity: 80, Legacy: 97, Innovation: 98, "Special Ability": "Caranguejos com Cérebro – Writes the manifesto: choose the attribute for every player this round."}},
+{name: "Band: Mundo Livre S/A (The Samba Esquema Noise)", attributes: {"Songwriting": 93, "Performance": 88, Popularity: 82, Legacy: 94, Innovation: 96, "Special Ability": "Manguebit – Plugs into the network: look at your opponent's card before choosing an attribute."}},
+{name: "Musician: Otto (The Mangue Crooner)", attributes: {"Songwriting": 90, "Performance": 92, Popularity: 85, Legacy: 88, Innovation: 92, "Special Ability": "Samba pra Burro – Your card gains +15 Popularity this round."}},
+{name: "Band: Mestre Ambrósio (The Forró Pé-de-Serra Rebels)", attributes: {"Songwriting": 90, "Performance": 92, Popularity: 75, Legacy: 88, Innovation: 90, "Special Ability": "Rabeca Spell – Every allied Roots card gains +10 Tradition."}},
+{name: "Musician: Siba (The Rabeca Poet)", attributes: {"Songwriting": 94, "Performance": 90, Popularity: 75, Legacy: 90, Innovation: 93, "Special Ability": "Ciranda Verse – Every player passes a card to the player on their left."}},
+{name: "Band: Cascabulho (The Coco Collective)", attributes: {"Songwriting": 85, "Performance": 90, Popularity: 70, Legacy: 84, Innovation: 88, "Special Ability": "Fome Dá Dor de Cabeça – Your opponent skips their next action."}},
+{name: "Musician: Silvério Pessoa (The Forró Modernizer)", attributes: {"Songwriting": 86, "Performance": 88, Popularity: 72, Legacy: 84, Innovation: 88, "Special Ability": "Jackson's Heir – Add +10 to any allied card linked to forró or coco."}},
+{name: "Band: Devotos (The Alto José do Pinho Punks)", attributes: {"Songwriting": 84, "Performance": 94, Popularity: 75, Legacy: 88, Innovation: 88, "Special Ability": "Hardcore Mangue – Win the round automatically if your card has the highest Performance."}},
+{name: "Band: Eddie (The Olinda Frevo Punks)", attributes: {"Songwriting": 86, "Performance": 90, Popularity: 74, Legacy: 84, Innovation: 88, "Special Ability": "Original Olinda Style – Your card cannot lose on Innovation this round."}},
+{name: "Band: Comadre Fulozinha (The Forest Spirits)", attributes: {"Songwriting": 86, "Performance": 88, Popularity: 70, Legacy: 84, Innovation: 90, "Special Ability": "Forest Trickster – Swap one attribute value with your opponent's card."}},
+{name: "Musician: Karina Buhr (The Mangue Muse)", attributes: {"Songwriting": 90, "Performance": 92, Popularity: 75, Legacy: 85, Innovation: 92, "Special Ability": "Eu Menti pra Você – Your opponent must reveal their card first."}},
+{name: "Band: Faces do Subúrbio (The Recife Rap Crew)", attributes: {"Songwriting": 86, "Performance": 90, Popularity: 72, Legacy: 84, Innovation: 88, "Special Ability": "Embolada Rap – Mixes rap and embolada: add +10 to two attributes."}},
+{name: "Musician: DJ Dolores (The Electronic Mangue)", attributes: {"Songwriting": 85, "Performance": 88, Popularity: 70, Legacy: 84, Innovation: 95, "Special Ability": "Sample Collage – Take back any discarded card and play it immediately."}},
+{name: "Thinker: Renato L (The Minister of Information)", attributes: {"Cultural Vision": 95, "Provocation": 85, Popularity: 60, Legacy: 88, Innovation: 92, "Special Ability": "Mangue Press – Every allied Musician card gains +5 Popularity."}},
+{name: "Producer: Paulo André Pires (The Abril Pro Rock Founder)", attributes: {"Cultural Vision": 92, "Provocation": 80, Popularity: 62, Legacy: 88, Innovation: 88, "Special Ability": "Abril Pro Rock – Every player draws a card; you draw two."}},
+{name: "Filmmaker: Paulo Caldas & Lírio Ferreira (The Baile Perfumado Directors)", attributes: {"Cultural Vision": 94, "Provocation": 90, Popularity: 70, Legacy: 90, Innovation: 92, "Special Ability": "Baile Perfumado – Brings cangaço back on screen: Legacy decides this round."}},
+{name: "Filmmaker: Hilton Lacerda (The Mangue Screenwriter)", attributes: {"Cultural Vision": 90, "Provocation": 88, Popularity: 62, Legacy: 84, Innovation: 90, "Special Ability": "Screenplay Twist – Change the attribute after both cards are revealed."}},
+{name: "Thinker: Josué de Castro (Men and Crabs)", attributes: {"Cultural Vision": 100, "Provocation": 92, Popularity: 70, Legacy: 100, Innovation: 95, "Special Ability": "Geografia da Fome – Every opponent loses -10 Popularity this round."}},
+{name: "Roots: Luiz Gonzaga (The King of Baião)", attributes: {"Tradition": 100, "Rhythm": 95, Popularity: 95, Legacy: 100, Innovation: 90, "Special Ability": "Asa Branca – Every allied Roots card gains +10 to all attributes."}},
+{name: "Roots: Jackson do Pandeiro (The King of Rhythm)", attributes: {"Tradition": 98, "Rhythm": 100, Popularity: 90, Legacy: 98, Innovation: 95, "Special Ability": "Chiclete com Banana – Mixes rhythms: compare two attributes and keep the better result."}},
+{name: "Roots: Mestre Salustiano (The Maracatu Rural Master)", attributes: {"Tradition": 100, "Rhythm": 95, Popularity: 70, Legacy: 96, Innovation: 85, "Special Ability": "Cavalo Marinho – Your card cannot lose on Tradition this round."}},
+{name: "Roots: Selma do Coco (The Coco Queen)", attributes: {"Tradition": 98, "Rhythm": 95, Popularity: 72, Legacy: 92, Innovation: 82, "Special Ability": "Coco de Roda – Every player passes a card to the player on their right."}},
+{name: "Roots: Lia de Itamaracá (The Ciranda Queen)", attributes: {"Tradition": 100, "Rhythm": 92, Popularity: 78, Legacy: 95, Innovation: 82, "Special Ability": "Ciranda da Praia – No one loses cards this round."}},
+{name: "Roots: Maracatu Nação Estrela Brilhante (The Shining Star Nation)", attributes: {"Tradition": 100, "Rhythm": 97, Popularity: 70, Legacy: 95, Innovation: 82, "Special Ability": "Baque Virado – Every allied card gains +5 Rhythm."}},
+];
+
+const albums = [
+{name: "Da Lama ao Caos (1994)", attributes: {"Category": "Chico Science & Nação Zumbi Debut", "Key Tracks": "A Cidade, Da Lama ao Caos, Rios, Pontes & Overdrives, A Praieira"}},
+{name: "Afrociberdelia (1996)", attributes: {"Category": "Chico Science & Nação Zumbi Album", "Key Tracks": "Maracatu Atômico, Manguetown, Macô"}},
+{name: "Samba Esquema Noise (1994)", attributes: {"Category": "Mundo Livre S/A Debut", "Key Features": "Manguebit, Samba with Noise Guitars, Political Lyrics"}},
+{name: "CSNZ (1998)", attributes: {"Category": "Posthumous Double Album", "Key Features": "Live Recordings, Remixes, Tribute to Chico Science"}},
+{name: "Rádio S.Amb.A (2000)", attributes: {"Category": "Nação Zumbi Album", "Key Features": "Post-Chico Era, Heavy Grooves, Dub Experiments"}},
+{name: "Samba pra Burro (1998)", attributes: {"Category": "Otto Debut", "Key Features": "Electronic Samba, Mangue Percussion, Psychedelic Pop"}},
+{name: "Fome Dá Dor de Cabeça (1998)", attributes: {"Category": "Cascabulho Album", "Key Features": "Coco, Forró, Mangue Energy"}},
+];
+
+const instruments = [
+{name: "Alfaia", attributes: {"Category": "Maracatu Bass Drum", "Key Features": "Deep Thunder, Baque Virado, Mangue Heartbeat"}},
+{name: "Gonguê", attributes: {"Category": "Maracatu Iron Bell", "Key Features": "Metallic Accent, Rhythmic Guide, Street Procession"}},
+{name: "Caixa de Maracatu", attributes: {"Category": "Snare Drum", "Key Features": "Rolling Pulse, Parade Energy, Tight Rhythm"}},
+{name: "Ganzá", attributes: {"Category": "Shaker", "Key Features": "Constant Pulse, Coco Groove, Light Texture"}},
+{name: "Electric Guitar", attributes: {"Category": "String Instrument", "Key Features": "Heavy Riffs, Distortion, Rock Fusion"}},
+{name: "Sampler", attributes: {"Category": "Electronic Instrument", "Key Features": "Loops, Hip Hop Beats, Sound Collage"}},
+{name: "Rabeca", attributes: {"Category": "Folk Fiddle", "Key Features": "Northeastern Roots, Cavalo Marinho, Raw Tone"}},
+{name: "Zabumba", attributes: {"Category": "Northeastern Percussion", "Key Features": "Baião Groove, Deep Bass Drum, Forró Roots"}},
+{name: "Satellite Dish", attributes: {"Category": "Movement Symbol", "Key Features": "A Dish Stuck in the Mud, Global Connection, Local Roots"}},
+];
+
+  // Card groups linked to their checkboxes
+  const decks = [
+    { checkbox: 'musiciansCheckbox', prefixes: ["Musician:", "Band:"] },
+    { checkbox: 'thinkersCheckbox', prefixes: ["Thinker:", "Producer:", "Filmmaker:"] },
+    { checkbox: 'rootsCheckbox', prefixes: ["Roots:"] }
+  ];
+
+  // Shuffle array
+  function shuffleArray(array) {
+    const copy = [...array];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // Function to gather selected decks and shuffle
+  function shuffleCards() {
+    const selectedCards = [];
+
+    // Gather selected decks
+    decks.forEach(deck => {
+      if (document.getElementById(deck.checkbox).checked) {
+        selectedCards.push(...players.filter(p => deck.prefixes.some(prefix => p.name.startsWith(prefix))));
+      }
+    });
+    if (document.getElementById('albumsCheckbox').checked) selectedCards.push(...albums);
+    if (document.getElementById('instrumentsCheckbox').checked) selectedCards.push(...instruments);
+
+    if (selectedCards.length === 0) {
+      alert("Please select at least one theme!");
+      return;
+    }
+
+    // Shuffle selected cards
+    const shuffledCards = shuffleArray(selectedCards);
+
+    // Display shuffled cards with pagination
+    const cardsPerPage = Math.max(1, parseInt(document.getElementById('cardsPerPageInput').value, 10) || 5);
+    displayPaginatedCards(shuffledCards, cardsPerPage);
+  }
+
+  // Function to display paginated cards
+  function displayPaginatedCards(cards, cardsPerPage) {
+    const cardsContainer = document.getElementById('cardsContainer');
+    cardsContainer.innerHTML = ''; // Clear previous content
+
+    for (let i = 0; i < cards.length; i += cardsPerPage) {
+      const pageDiv = document.createElement('div');
+      pageDiv.className = 'page';
+
+      const cardHtml = cards.slice(i, i + cardsPerPage).map(card => `
+        <h3>${card.name}</h3>
+        <p>${Object.entries(card.attributes).map(([key, value]) => `${key.charAt(0).toUpperCase() + key.slice(1)}: ${value}`).join(' | ')}</p>
+      `).join('<br>');
+
+      pageDiv.innerHTML = `<h3>Page ${(i / cardsPerPage) + 1}</h3>${cardHtml}`;
+      cardsContainer.appendChild(pageDiv);
+    }
+  }
+
+  // Function to shuffle Action and Rules
+  function shuffleDeck(deck, resultId) {
+    const randomRule = deck[Math.floor(Math.random() * deck.length)];
+
+  // Substitui as quebras de linha por <br> para o HTML
+  const formattedRule = randomRule.replace(/\n/g, '<br>');
+
+  // Exibe a regra com as quebras de linha no HTML
+  document.getElementById(resultId).innerHTML = formattedRule;
+  }
+
+  // Event listeners for the Shuffle buttons
+  document.getElementById('shuffleActionButton').addEventListener('click', function() {
+    shuffleDeck(actions, 'actionResult');
+  });
+
+  document.getElementById('shuffleRulesButton').addEventListener('click', function() {
+    shuffleDeck(rules, 'rulesResult');
+  });
+
+  // Event listener for the ALL button
+  document.getElementById('startButton').addEventListener('click', function() {
+    shuffleCards(); // Only shuffles cards, not Action and Rules
+  });
+</script>
+
+<style>
+		body {
+  background-color: black;
+}
+  .round-button {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: none;
+    background-color: #E4C58A;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 50px;
+    transition: background-color 0.3s;
+    margin: 20px 0;
+  }
+
+  .round-button:hover {
+    background-color: #6E1919;
+  }
+
+  .shuffle-button {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: none;
+    background-color: #E4C58A;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 40px;
+    transition: background-color 0.3s;
+    margin: 10px 0;
+  }
+
+  .shuffle-button:hover {
+    background-color: #6E1919;
+  }
+
+  .page {
+    margin-top: 20px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    background-color: #f9f9f9;
+  }
+</style>

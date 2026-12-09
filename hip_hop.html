@@ -1,0 +1,410 @@
+<div style="text-align: center;">
+  <h2 style="color: white;">Hip Hop</h2>
+  <!-- ALL Button -->
+  <button id="startButton" class="round-button">Start</button>
+
+<!-- Theme Selection -->
+  <div style="text-align: left; margin: 20px auto; width: 300px;color: white;">
+    <label><input type="checkbox" id="mcsCheckbox"> MCs</label><br>
+    <label><input type="checkbox" id="djsCheckbox"> DJs</label><br>
+    <label><input type="checkbox" id="breakersCheckbox"> B-Boys &amp; B-Girls</label><br>
+    <label><input type="checkbox" id="writersCheckbox"> Graffiti Writers</label><br>
+    <label><input type="checkbox" id="pioneersCheckbox"> Pioneers &amp; Knowledge</label><br>
+    <label><input type="checkbox" id="gearCheckbox"> Gear</label><br>
+  </div>
+
+  <!-- Cards per page selection -->
+  <div>
+    <label for="cardsPerPageInput" style="color: white;">Cards per Page:</label><br>
+    <input type="number" id="cardsPerPageInput" value="5"><br><br>
+  </div>
+
+
+
+<div style="margin-top: 20px;">
+  <div style="display: flex; flex-direction: column; align-items: center;">
+    <div style="margin-bottom: 20px;">
+      <h3>Action</h3>
+      <p id="actionResult" style="color: white;">-</p>
+      <button id="shuffleActionButton" class="shuffle-button">Shuffle</button>
+    </div>
+    <br><br>
+    <div style="margin-bottom: 20px;">
+      <h3>Rules</h3>
+      <p id="rulesResult" style="color: white;">-</p>
+      <button id="shuffleRulesButton" class="shuffle-button">Shuffle</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+  <!-- Cards Display -->
+  <div id="cardsContainer" style="margin-top: 20px;"></div>
+</div>
+
+<script>
+  const actions = [
+"Block Party – Every player draws one card; you draw two.",
+"Cypher – Challenge an opponent to a round; the loser discards a random card.",
+"Merry-Go-Round – Extend your turn: play one extra card this round.",
+"Backspin – Return the last card you played to your hand.",
+"Scratch – Cancel the last action played by an opponent.",
+"Crossfader Cut – Swap one card from your hand with the top card of the deck.",
+"Break Loop – Repeat the effect of the last card you played.",
+"Freeze – Block an opponent's next move.",
+"Power Move – Add +10 to one attribute of your card this round.",
+"Toprock Entry – Choose the attribute before your opponent reveals their card.",
+"Footwork Flurry – Compare two attributes and keep the better result.",
+"Battle Call-Out – Choose an opponent to face you directly this round.",
+"Crew Backup – Add +5 to all attributes if you have two cards of the same category.",
+"Burn – Win the round automatically if your card has the highest Innovation.",
+"Bite – Copy the Special Ability of your opponent's card for this round.",
+"Whole Car – Double your card's Legacy this round.",
+"Throw-Up – Play a card quickly: your opponent can't respond with an action.",
+"Bombing Run – Every opponent loses -5 Popularity this round.",
+"Black Book – Look at the top 3 cards of the deck and keep one.",
+"Crossed Out – Cancel the Special Ability of an opponent's card.",
+"Buff Squad – Remove a card your opponent played this round.",
+"Wild Style – Choose the attribute at random; the highest value wins.",
+"Fat Cap – Add +8 to Popularity or Visibility.",
+"Rooftop King – Your card cannot lose on Legacy this round.",
+"Freestyle – Choose any attribute, even one your opponent's card doesn't have; the highest value wins.",
+"Hype Man – Add +5 Stage Presence to an ally's card.",
+"Mic Check – Look at your opponent's card before choosing an attribute.",
+"Beatbox – Play without a DJ: ignore a penalty played against you.",
+"Mixtape – Trade one card from your hand with any player.",
+"Radio Spin – Popularity decides this round.",
+"Each One Teach One – Give a card to another player and draw two cards.",
+"Knowledge – Legacy decides this round.",
+"Peace, Unity, Love and Having Fun – No one loses cards this round.",
+"Stop the Violence – Cancel all attack actions played this round.",
+"Zulu Gathering – Every player shows one card; you choose which one leaves the game.",
+"Old School Rules – The lowest attribute wins this round.",
+"New School – Innovation decides this round.",
+"Encore – Play again after winning a round.",
+"Shell-Toe Swagger – Add +5 Style to your card this round.",
+"Boombox Blast – Every player passes one card to the player on their left.",
+];
+
+  const rules = [
+`Cypher 1 (Bronx Block Party)
+Tempo: 105–115 BPM – funk breaks
+MC: 16 bars hyping up the crowd
+DJ: Keep the break running with two copies of the same record
+B-Boy/B-Girl: Toprock, footwork and a freeze`,
+`Cypher 2 (Boom Bap Classic)
+Tempo: 85–95 BPM – dusty drums and jazz samples
+MC: Tell a story in three verses
+DJ: Cut a vocal sample into the hook
+Writer: Sketch your name in classic straight letters`,
+`Cypher 3 (Battle Round)
+Tempo: 110–120 BPM – breakbeat
+Format: 1 vs 1, three rounds, the crowd decides
+B-Boy/B-Girl: End every round with a different freeze`,
+`Cypher 4 (Wild Style Jam)
+Tempo: 100–110 BPM – electro-funk
+Writer: Interlocking arrows and 3D letters
+DJ: Blend two records with matching tempo`,
+`Cypher 5 (Electro Funk)
+Tempo: 120–130 BPM – drum machine and synths
+Dancer: Popping, waving and robot moves
+MC: Futuristic rhymes about space and machines`,
+`Cypher 6 (Turntablist Showdown)
+Tempo: 90–100 BPM – scratch-friendly breaks
+DJ: 6-minute routine – juggle, scratch and a body trick
+Judges: technique, originality and crowd response`,
+`Cypher 7 (Conscious Session)
+Tempo: 85–92 BPM – soulful samples
+MC: 16 bars about your neighborhood
+Knowledge: Share one fact about hip hop history`,
+`Cypher 8 (Crew vs Crew)
+Tempo: 110–118 BPM – funk and break records
+Format: Each crew sends one dancer at a time; five exchanges
+Bonus: A crew routine earns an extra point`,
+`Cypher 9 (Subway Yard)
+Theme: Whole car
+Writer: Plan a piece with background, characters and a shout-out
+Rule: Only three colors allowed`,
+`Cypher 10 (Throw-Up Challenge)
+Time limit: 60 seconds
+Writer: Bubble letters with one fill and one outline color
+Rule: The cleanest line wins`,
+`Cypher 11 (Freestyle Circle)
+Tempo: 88–96 BPM
+MC: Improvise using three words given by the crowd
+DJ: Change the beat every 8 bars`,
+`Cypher 12 (Beatbox Battle)
+Format: 2 rounds of 90 seconds
+Beatboxer: Kick, snare and hi-hat without instruments
+Bonus: Imitate a scratch with your voice`,
+`Cypher 13 (Power Move Round)
+Tempo: 115–125 BPM
+B-Boy/B-Girl: Combine two power moves without stopping
+Penalty: Repeating a move costs one point`,
+`Cypher 14 (Footwork Only)
+Tempo: 105–112 BPM
+B-Boy/B-Girl: Footwork only – no power moves, no freezes
+Judges: musicality and creativity`,
+`Cypher 15 (Lyric Workshop)
+Tempo: 90 BPM
+MC: Write 8 bars using only internal rhymes
+Rule: No curse words`,
+`Cypher 16 (Sample Hunt)
+DJ/Producer: Build a beat from one old soul or funk record
+Rule: Chop at least four different parts of the sample
+Tempo: 85–95 BPM`,
+`Cypher 17 (Old School Throwback)
+Tempo: 100–110 BPM – early hip hop party style
+MC: Call-and-response with the crowd
+DJ: Shout out the crowd between breaks`,
+`Cypher 18 (Mural Collab)
+Theme: Your city
+Writers: Two writers paint one wall, each letter in a different style
+Rule: Characters must connect the pieces`,
+`Cypher 19 (Locking & Popping)
+Tempo: 100–110 BPM – funk
+Dancer: Alternate 8 counts of locking and 8 counts of popping
+Bonus: Freeze on the last beat`,
+`Cypher 20 (Four Elements Final)
+Tempo: 95–110 BPM
+MC: 8 bars | DJ: one scratch solo
+B-Boy/B-Girl: one round | Writer: sketch the event name
+Crowd chooses the winning element`,
+];
+
+const players = [
+{name: "MC: Melle Mel (The Message Bearer)", attributes: {"Lyrical Skill": 92, "Stage Presence": 88, Popularity: 85, Legacy: 98, Innovation: 95, "Special Ability": "The Message – Turns the battle into social commentary, granting +10 Legacy to allies and reducing enemy Popularity for one round."}},
+{name: "MC: Kurtis Blow (The Breaks Pioneer)", attributes: {"Lyrical Skill": 82, "Stage Presence": 90, Popularity: 88, Legacy: 95, Innovation: 90, "Special Ability": "These Are the Breaks – Forces every opponent to reroll their highest attribute."}},
+{name: "MC: Grandmaster Caz (The Cold Crush Writer)", attributes: {"Lyrical Skill": 93, "Stage Presence": 85, Popularity: 75, Legacy: 94, Innovation: 92, "Special Ability": "Ghostwritten Bars – Copies the best attribute of any card in play for one round."}},
+{name: "MC: Sha-Rock (The First Lady of the Mic)", attributes: {"Lyrical Skill": 85, "Stage Presence": 90, Popularity: 78, Legacy: 95, Innovation: 93, "Special Ability": "Echo Chamber – Her voice echoes across the cypher, adding +10 Stage Presence to all allied MCs."}},
+{name: "MC: Busy Bee (The Party Rocker)", attributes: {"Lyrical Skill": 75, "Stage Presence": 95, Popularity: 82, Legacy: 85, Innovation: 80, "Special Ability": "Party Starter – Wins any tie decided by Stage Presence or Popularity."}},
+{name: "MC: Lovebug Starski (The Hip Hop Namesake)", attributes: {"Lyrical Skill": 78, "Stage Presence": 88, Popularity: 75, Legacy: 90, Innovation: 88, "Special Ability": "Name the Culture – Chooses the attribute for the next round, even when it's not your turn."}},
+{name: "MC: Keith Cowboy (The Word Coiner)", attributes: {"Lyrical Skill": 80, "Stage Presence": 90, Popularity: 70, Legacy: 92, Innovation: 95, "Special Ability": "Hip Hop Scat – Adds +10 Innovation to every allied card for one round."}},
+{name: "MC: Spoonie Gee (The Love Rap Original)", attributes: {"Lyrical Skill": 84, "Stage Presence": 82, Popularity: 72, Legacy: 85, Innovation: 88, "Special Ability": "Love Rap – Calms the battle: the opponent cannot play attack actions next round."}},
+{name: "MC: The Sugarhill Gang (Rapper's Delight Crew)", attributes: {"Lyrical Skill": 75, "Stage Presence": 85, Popularity: 95, Legacy: 93, Innovation: 85, "Special Ability": "Hip Hop Hooray Delight – Brings the culture to the radio: +15 Popularity for the whole team."}},
+{name: "MC: Big Daddy Kane (The Smooth Operator)", attributes: {"Lyrical Skill": 96, "Stage Presence": 95, Popularity: 88, Legacy: 94, Innovation: 90, "Special Ability": "Ain't No Half-Steppin' – Cannot lose on Lyrical Skill or Stage Presence."}},
+{name: "MC: Doug E. Fresh (The Human Beatbox)", attributes: {"Lyrical Skill": 82, "Stage Presence": 96, Popularity: 87, Legacy: 92, Innovation: 97, "Special Ability": "Human Beatbox – Plays without a DJ: ignores any card or action that removes an ally."}},
+{name: "MC: Biz Markie (The Clown Prince)", attributes: {"Lyrical Skill": 78, "Stage Presence": 95, Popularity: 90, Legacy: 88, Innovation: 86, "Special Ability": "Just a Friend – Swaps cards with an opponent, then both players draw a new card."}},
+{name: "MC: Monie Love (The Transatlantic Voice)", attributes: {"Lyrical Skill": 86, "Stage Presence": 88, Popularity: 82, Legacy: 85, Innovation: 85, "Special Ability": "Ladies First – Gives +10 to all attributes of allied female MCs for one round."}},
+{name: "MC: MC Solaar (The French Flow Poet)", attributes: {"Lyrical Skill": 92, "Stage Presence": 85, Popularity: 88, Legacy: 90, Innovation: 90, "Special Ability": "Bouge de là – Pushes an opponent's card to the bottom of their deck."}},
+
+{name: "DJ: Kool Herc (The Father of Hip Hop)", attributes: {"Turntable Skill": 85, "Crowd Control": 100, Popularity: 85, Legacy: 100, Innovation: 100, "Special Ability": "Merry-Go-Round – Extends the break: plays the same attribute twice and keeps the better result."}},
+{name: "DJ: Grand Wizzard Theodore (The Scratch Inventor)", attributes: {"Turntable Skill": 95, "Crowd Control": 85, Popularity: 75, Legacy: 98, Innovation: 100, "Special Ability": "First Scratch – Cancels any action played this round and replaces it with a random one."}},
+{name: "DJ: Grandmixer DXT (The Rockit Scratcher)", attributes: {"Turntable Skill": 94, "Crowd Control": 85, Popularity: 82, Legacy: 92, Innovation: 96, "Special Ability": "Rockit – Turns the turntable into an instrument: +15 Innovation for all allies."}},
+{name: "DJ: Jazzy Jay (The Bronx Selector)", attributes: {"Turntable Skill": 88, "Crowd Control": 90, Popularity: 72, Legacy: 88, Innovation: 85, "Special Ability": "Crate Digger – Looks at the top 5 cards of the deck and keeps one."}},
+{name: "DJ: Kool DJ Red Alert (The Radio General)", attributes: {"Turntable Skill": 85, "Crowd Control": 92, Popularity: 90, Legacy: 92, Innovation: 85, "Special Ability": "On the Air – Popularity decides the next round."}},
+{name: "DJ: DJ Jazzy Jeff (The Transformer Master)", attributes: {"Turntable Skill": 96, "Crowd Control": 92, Popularity: 93, Legacy: 93, Innovation: 95, "Special Ability": "Transformer Scratch – Breaks the opponent's attribute into pieces: -10 to their chosen attribute."}},
+{name: "DJ: DJ Cash Money (The Philly Champion)", attributes: {"Turntable Skill": 95, "Crowd Control": 88, Popularity: 75, Legacy: 90, Innovation: 92, "Special Ability": "Champion Routine – Wins any tie decided by Turntable Skill."}},
+{name: "DJ: DJ Qbert (The Skratch Piklz Wizard)", attributes: {"Turntable Skill": 100, "Crowd Control": 88, Popularity: 82, Legacy: 95, Innovation: 98, "Special Ability": "Crab Scratch – Hits three times: compare three attributes, best two out of three wins."}},
+{name: "DJ: Roc Raida (The X-Ecutioner)", attributes: {"Turntable Skill": 97, "Crowd Control": 90, Popularity: 78, Legacy: 92, Innovation: 93, "Special Ability": "Body Tricks – Adds +10 Stage Presence or Crowd Control to any allied card."}},
+{name: "DJ: A-Trak (The Teen Champion)", attributes: {"Turntable Skill": 95, "Crowd Control": 90, Popularity: 85, Legacy: 85, Innovation: 92, "Special Ability": "Prodigy – Gains +15 to all attributes when played as your first card of the game."}},
+{name: "DJ: DJ Craze (The Three-Time King)", attributes: {"Turntable Skill": 98, "Crowd Control": 90, Popularity: 78, Legacy: 88, Innovation: 94, "Special Ability": "Three-Peat – After winning a round, can win the next one with the same attribute."}},
+{name: "DJ: DJ Shadow (The Sample Architect)", attributes: {"Turntable Skill": 90, "Crowd Control": 80, Popularity: 82, Legacy: 93, Innovation: 98, "Special Ability": "Endtroducing – Builds a new card from the discard pile: take back any discarded card."}},
+{name: "DJ: Kid Capri (The Mixtape King)", attributes: {"Turntable Skill": 88, "Crowd Control": 96, Popularity: 90, Legacy: 88, Innovation: 85, "Special Ability": "Mixtape Blend – Combines two cards from your hand and uses the highest value of each attribute."}},
+{name: "DJ: DJ Babu (The Turntablist)", attributes: {"Turntable Skill": 94, "Crowd Control": 85, Popularity: 75, Legacy: 88, Innovation: 92, "Special Ability": "Beat Junkie – Every allied DJ gains +5 Turntable Skill."}},
+
+{name: "B-Boy: Crazy Legs (The Rock Steady President)", attributes: {"Power Moves": 92, Footwork: 90, Popularity: 90, Legacy: 100, Innovation: 95, "Special Ability": "Rock Steady Crew – Calls the crew: every allied breaker gains +10 to all attributes for one round."}},
+{name: "B-Boy: Ken Swift (The Style Architect)", attributes: {"Power Moves": 88, Footwork: 98, Popularity: 82, Legacy: 97, Innovation: 96, "Special Ability": "Foundation – Cannot lose on Footwork."}},
+{name: "B-Boy: Frosty Freeze (The Freeze Master)", attributes: {"Power Moves": 85, Footwork: 88, Popularity: 85, Legacy: 92, Innovation: 93, "Special Ability": "Suicide Freeze – Ends the round immediately: the current highest attribute wins."}},
+{name: "Popper: Mr. Wiggles (The Wave Master)", attributes: {"Power Moves": 75, Footwork: 92, Popularity: 80, Legacy: 92, Innovation: 94, "Special Ability": "Electric Wave – Passes a wave through the table: every player passes a card to the right."}},
+{name: "Popper: Popmaster Fabel (The Dance Historian)", attributes: {"Power Moves": 72, Footwork: 90, Popularity: 78, Legacy: 93, Innovation: 90, "Special Ability": "Living History – Legacy decides the round and is doubled for your card."}},
+{name: "Popper: Boogaloo Sam (The Popping Founder)", attributes: {"Power Moves": 70, Footwork: 93, Popularity: 80, Legacy: 96, Innovation: 100, "Special Ability": "Electric Boogaloos – Every allied dancer gains +10 Innovation."}},
+{name: "Locker: Don Campbell (The Lock Creator)", attributes: {"Power Moves": 68, Footwork: 90, Popularity: 82, Legacy: 95, Innovation: 100, "Special Ability": "Campbellock – Locks the opponent in place: they skip their next action."}},
+{name: "B-Boy: Storm (The European Pioneer)", attributes: {"Power Moves": 90, Footwork: 92, Popularity: 78, Legacy: 90, Innovation: 90, "Special Ability": "Battle Squad – Gains +10 Power Moves in crew battles."}},
+{name: "B-Girl: Asia One (The Summit Builder)", attributes: {"Power Moves": 85, Footwork: 92, Popularity: 78, Legacy: 92, Innovation: 88, "Special Ability": "B-Boy Summit – Every player shows a card; you choose which one faces you."}},
+{name: "B-Girl: Rokafella (The Full Circle Queen)", attributes: {"Power Moves": 84, Footwork: 93, Popularity: 78, Legacy: 90, Innovation: 88, "Special Ability": "Full Circle – Returns the last card you lost to your hand."}},
+{name: "B-Boy: Lilou (The Pockemon Champion)", attributes: {"Power Moves": 92, Footwork: 95, Popularity: 88, Legacy: 92, Innovation: 95, "Special Ability": "Two-Time Champion – Can repeat the same attribute in two consecutive rounds."}},
+{name: "B-Boy: Hong 10 (The Seoul Freeze)", attributes: {"Power Moves": 94, Footwork: 92, Popularity: 85, Legacy: 92, Innovation: 96, "Special Ability": "Hong 10 Freeze – Freezes the opponent's card: its attributes cannot be increased this round."}},
+{name: "B-Boy: Menno (The Dutch Flow)", attributes: {"Power Moves": 92, Footwork: 97, Popularity: 85, Legacy: 92, Innovation: 96, "Special Ability": "Endless Flow – Chains two actions in the same round."}},
+{name: "B-Boy: Phil Wizard (The Olympic Wizard)", attributes: {"Power Moves": 97, Footwork: 93, Popularity: 92, Legacy: 88, Innovation: 95, "Special Ability": "Olympic Gold – Wins automatically against any card with a lower Power Moves."}},
+{name: "B-Girl: Ami (The Olympic Queen)", attributes: {"Power Moves": 92, Footwork: 96, Popularity: 92, Legacy: 90, Innovation: 94, "Special Ability": "Golden Precision – Wins any tie this round."}},
+{name: "B-Boy: Victor (The Floridian Phenom)", attributes: {"Power Moves": 96, Footwork: 95, Popularity: 88, Legacy: 88, Innovation: 93, "Special Ability": "Podium Power – Gains +10 Power Moves in the final round of the game."}},
+{name: "B-Boy: Neguin (The Brazilian Flyer)", attributes: {"Power Moves": 97, Footwork: 88, Popularity: 85, Legacy: 88, Innovation: 95, "Special Ability": "Ginga Flow – Mixes breaking and capoeira: chooses the attribute after seeing the opponent's card."}},
+{name: "Dancer: Nelson Triunfo (The Soul of São Paulo)", attributes: {"Power Moves": 80, Footwork: 90, Popularity: 88, Legacy: 98, Innovation: 92, "Special Ability": "Funk & Cia – Brings breaking to the streets: every player draws a card, you draw two."}},
+
+{name: "Writer: TAKI 183 (The Tag That Started It)", attributes: {"Letter Style": 70, Visibility: 100, Popularity: 85, Legacy: 96, Innovation: 92, "Special Ability": "All City – Places your name everywhere: +15 Visibility for all allied writers."}},
+{name: "Writer: Cornbread (The Philly Original)", attributes: {"Letter Style": 72, Visibility: 95, Popularity: 80, Legacy: 97, Innovation: 94, "Special Ability": "First Tag – Plays before everyone else this round."}},
+{name: "Writer: Phase 2 (The Bubble Letter Pioneer)", attributes: {"Letter Style": 95, Visibility: 88, Popularity: 80, Legacy: 97, Innovation: 100, "Special Ability": "Softies – Softens an attack: reduces damage of any action against you by half."}},
+{name: "Writer: Lee Quiñones (The Whole-Car Poet)", attributes: {"Letter Style": 96, Visibility: 95, Popularity: 85, Legacy: 96, Innovation: 95, "Special Ability": "Whole Car – Doubles Legacy for one round."}},
+{name: "Writer: Lady Pink (The Queen of the Yards)", attributes: {"Letter Style": 92, Visibility: 90, Popularity: 85, Legacy: 95, Innovation: 92, "Special Ability": "Pink Power – Cannot be removed by Buff or Crossed Out actions."}},
+{name: "Writer: Dondi White (The Style Master)", attributes: {"Letter Style": 99, Visibility: 92, Popularity: 82, Legacy: 96, Innovation: 95, "Special Ability": "Children of the Grave – Brings back a discarded card from any player."}},
+{name: "Writer: Futura (The Abstract Pioneer)", attributes: {"Letter Style": 88, Visibility: 88, Popularity: 90, Legacy: 95, Innovation: 100, "Special Ability": "Abstraction – Ignores the attribute choice: compares Innovation instead."}},
+{name: "Writer: Seen (The Godfather of Graffiti)", attributes: {"Letter Style": 96, Visibility: 96, Popularity: 88, Legacy: 97, Innovation: 92, "Special Ability": "Godfather – Every allied writer gains +5 to all attributes."}},
+{name: "Writer: Blade (The King of Graffiti)", attributes: {"Letter Style": 93, Visibility: 99, Popularity: 82, Legacy: 96, Innovation: 90, "Special Ability": "King of the Line – Cannot lose on Visibility."}},
+{name: "Writer: Zephyr (The Wild Style Hand)", attributes: {"Letter Style": 92, Visibility: 85, Popularity: 78, Legacy: 88, Innovation: 90, "Special Ability": "Arrow Flow – Redirects an action played against you to another opponent."}},
+{name: "Writer: Crash (The Gallery Breaker)", attributes: {"Letter Style": 90, Visibility: 88, Popularity: 85, Legacy: 90, Innovation: 92, "Special Ability": "Gallery Show – Moves a card from the streets to the canvas: +10 Popularity."}},
+{name: "Writers: Os Gêmeos (The Yellow Twins)", attributes: {"Letter Style": 90, Visibility: 96, Popularity: 95, Legacy: 94, Innovation: 98, "Special Ability": "Twin Vision – Plays two cards at once and keeps the best result."}},
+{name: "Writer: Mode 2 (The Character King)", attributes: {"Letter Style": 95, Visibility: 85, Popularity: 82, Legacy: 92, Innovation: 95, "Special Ability": "Chrome Angelz – Summons a character: draw one card and play it immediately."}},
+{name: "Writer: Nunca (The Ancestral Lines)", attributes: {"Letter Style": 88, Visibility: 88, Popularity: 82, Legacy: 88, Innovation: 95, "Special Ability": "Roots – Adds +10 Legacy and Innovation when played after a Brazilian card."}},
+{name: "Writer: Jean-Michel Basquiat (SAMO©)", attributes: {"Letter Style": 85, Visibility: 85, Popularity: 98, Legacy: 100, Innovation: 100, "Special Ability": "SAMO© – Writes a cryptic message: your opponent must guess your attribute or lose the round."}},
+{name: "Artist: Keith Haring (The Subway Chalk Artist)", attributes: {"Letter Style": 80, Visibility: 95, Popularity: 97, Legacy: 98, Innovation: 96, "Special Ability": "Radiant Baby – Every player gains +5 Popularity; you gain +15."}},
+
+{name: "Pioneer: Cindy Campbell (The Party Organizer)", attributes: {"Cultural Impact": 95, Vision: 98, Popularity: 70, Legacy: 100, Innovation: 95, "Special Ability": "Back to School Jam – Starts a new round: every player draws a card before choosing the attribute."}},
+{name: "Pioneer: Fab 5 Freddy (The Culture Bridge)", attributes: {"Cultural Impact": 95, Vision: 95, Popularity: 88, Legacy: 94, Innovation: 92, "Special Ability": "Uptown Meets Downtown – Combines two categories: your card counts as MC, DJ, breaker and writer this round."}},
+{name: "Pioneer: Sylvia Robinson (The Mother of Hip Hop Records)", attributes: {"Cultural Impact": 98, Vision: 96, Popularity: 82, Legacy: 97, Innovation: 95, "Special Ability": "Sugar Hill Records – Releases the record: +15 Popularity for all allied MCs."}},
+{name: "Pioneer: Charlie Ahearn (The Wild Style Director)", attributes: {"Cultural Impact": 90, Vision: 92, Popularity: 75, Legacy: 92, Innovation: 90, "Special Ability": "Wild Style – Puts all elements on screen: every allied card gains +5 to all attributes."}},
+{name: "Pioneer: Martha Cooper (The Subway Art Lens)", attributes: {"Cultural Impact": 92, Vision: 95, Popularity: 78, Legacy: 95, Innovation: 88, "Special Ability": "Subway Art – Saves a card forever: it cannot be removed from your hand for the rest of the game."}},
+{name: "Pioneer: Henry Chalfant (The Style Wars Archivist)", attributes: {"Cultural Impact": 92, Vision: 94, Popularity: 75, Legacy: 94, Innovation: 88, "Special Ability": "Style Wars – Starts a battle between two opponents; both lose -5 Popularity."}},
+{name: "Teacher: KRS-One (The Teacha)", attributes: {"Cultural Impact": 98, Vision: 96, Popularity: 85, Legacy: 98, Innovation: 92, "Special Ability": "Stop the Violence – Cancels every attack action played this round."}},
+{name: "Pioneer: Ruza Blue (The Roxy Promoter)", attributes: {"Cultural Impact": 88, Vision: 92, Popularity: 72, Legacy: 88, Innovation: 90, "Special Ability": "Wheels of Steel Night – Every allied DJ and breaker gains +10 Crowd Control or Footwork."}},
+{name: "Pioneer: Michael Holman (The Graffiti Rock Host)", attributes: {"Cultural Impact": 88, Vision: 90, Popularity: 72, Legacy: 86, Innovation: 90, "Special Ability": "Graffiti Rock – Puts the culture on TV: Popularity decides the round."}},
+];
+
+const gear = [
+{name: "Technics SL-1200 MK2 (1979)", attributes: {"Category": "DJ Turntable", "Key Features": "Direct Drive, Scratch Ready, DJ Standard"}},
+{name: "Roland TR-808 (1980)", attributes: {"Category": "Drum Machine", "Key Features": "Deep Bass Kicks, Iconic Claps, Electro Sound"}},
+{name: "Akai MPC60 (1988)", attributes: {"Category": "Sampler/Sequencer", "Key Features": "Legendary Sampling, 16 Pads, Swing Groove"}},
+{name: "E-mu SP-1200 (1987)", attributes: {"Category": "Sampler/Drum Machine", "Key Features": "Gritty Sound, Short Sample Time, Boom Bap Classic"}},
+{name: "Shure SM58 (1966)", attributes: {"Category": "Dynamic Microphone", "Key Features": "Durability, Vocal Clarity, Stage Performance"}},
+{name: "Battle Mixer", attributes: {"Category": "DJ Mixer", "Key Features": "Light Crossfader, Hamster Switch, Scratch Control"}},
+{name: "Slipmat", attributes: {"Category": "DJ Accessory", "Key Features": "Smooth Backspin, Scratch Control, Crew Logos"}},
+{name: "Breakbeat Record", attributes: {"Category": "Vinyl", "Key Features": "Drum Breaks, Funk and Soul Grooves, Crate Digging"}},
+{name: "Boombox", attributes: {"Category": "Portable Stereo", "Key Features": "Street Sound, Cassette Mixtapes, Block Party Power"}},
+{name: "Linoleum Floor", attributes: {"Category": "Breaking Surface", "Key Features": "Smooth Spins, Portable Stage, Street Battles"}},
+{name: "Spray Can", attributes: {"Category": "Graffiti Tool", "Key Features": "Bright Colors, Fast Coverage, Whole-Car Pieces"}},
+{name: "Fat Cap", attributes: {"Category": "Graffiti Nozzle", "Key Features": "Wide Spray, Bold Fills, Quick Throw-Ups"}},
+{name: "Black Book", attributes: {"Category": "Sketchbook", "Key Features": "Piece Sketches, Tag Collection, Writer Signatures"}},
+{name: "adidas Superstar (1969)", attributes: {"Category": "Sneakers", "Key Features": "Shell Toe, Fat Laces, Old School Style"}},
+{name: "Kangol Bucket Hat", attributes: {"Category": "Headwear", "Key Features": "Old School Look, MC Style, Street Fashion"}},
+];
+
+  // Card groups linked to their checkboxes
+  const decks = [
+    { checkbox: 'mcsCheckbox', prefixes: ['MC:'] },
+    { checkbox: 'djsCheckbox', prefixes: ['DJ:'] },
+    { checkbox: 'breakersCheckbox', prefixes: ['B-Boy:', 'B-Girl:', 'Popper:', 'Locker:', 'Dancer:'] },
+    { checkbox: 'writersCheckbox', prefixes: ['Writer:', 'Writers:', 'Artist:'] },
+    { checkbox: 'pioneersCheckbox', prefixes: ['Pioneer:', 'Teacher:'] },
+  ];
+
+  // Shuffle array
+  function shuffleArray(array) {
+    const copy = [...array];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // Function to gather selected decks and shuffle
+  function shuffleCards() {
+    const selectedCards = [];
+
+    // Gather selected decks
+    decks.forEach(deck => {
+      if (document.getElementById(deck.checkbox).checked) {
+        selectedCards.push(...players.filter(p => deck.prefixes.some(prefix => p.name.startsWith(prefix))));
+      }
+    });
+    if (document.getElementById('gearCheckbox').checked) selectedCards.push(...gear);
+
+    if (selectedCards.length === 0) {
+      alert("Please select at least one theme!");
+      return;
+    }
+
+    // Shuffle selected cards
+    const shuffledCards = shuffleArray(selectedCards);
+
+    // Display shuffled cards with pagination
+    const cardsPerPage = Math.max(1, parseInt(document.getElementById('cardsPerPageInput').value, 10) || 5);
+    displayPaginatedCards(shuffledCards, cardsPerPage);
+  }
+
+  // Function to display paginated cards
+  function displayPaginatedCards(cards, cardsPerPage) {
+    const cardsContainer = document.getElementById('cardsContainer');
+    cardsContainer.innerHTML = ''; // Clear previous content
+
+    for (let i = 0; i < cards.length; i += cardsPerPage) {
+      const pageDiv = document.createElement('div');
+      pageDiv.className = 'page';
+
+      const cardHtml = cards.slice(i, i + cardsPerPage).map(card => `
+        <h3>${card.name}</h3>
+        <p>${Object.entries(card.attributes).map(([key, value]) => `${key.charAt(0).toUpperCase() + key.slice(1)}: ${value}`).join(' | ')}</p>
+      `).join('<br>');
+
+      pageDiv.innerHTML = `<h3>Page ${(i / cardsPerPage) + 1}</h3>${cardHtml}`;
+      cardsContainer.appendChild(pageDiv);
+    }
+  }
+
+  // Function to shuffle Action and Rules
+  function shuffleDeck(deck, resultId) {
+    const randomRule = deck[Math.floor(Math.random() * deck.length)];
+
+  // Substitui as quebras de linha por <br> para o HTML
+  const formattedRule = randomRule.replace(/\n/g, '<br>');
+
+  // Exibe a regra com as quebras de linha no HTML
+  document.getElementById(resultId).innerHTML = formattedRule;
+  }
+
+  // Event listeners for the Shuffle buttons
+  document.getElementById('shuffleActionButton').addEventListener('click', function() {
+    shuffleDeck(actions, 'actionResult');
+  });
+
+  document.getElementById('shuffleRulesButton').addEventListener('click', function() {
+    shuffleDeck(rules, 'rulesResult');
+  });
+
+  // Event listener for the ALL button
+  document.getElementById('startButton').addEventListener('click', function() {
+    shuffleCards(); // Only shuffles cards, not Action and Rules
+  });
+</script>
+
+<style>
+		body {
+  background-color: black;
+}
+  .round-button {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: none;
+    background-color: #E4C58A;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 50px;
+    transition: background-color 0.3s;
+    margin: 20px 0;
+  }
+
+  .round-button:hover {
+    background-color: #6E1919;
+  }
+
+  .shuffle-button {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: none;
+    background-color: #E4C58A;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 40px;
+    transition: background-color 0.3s;
+    margin: 10px 0;
+  }
+
+  .shuffle-button:hover {
+    background-color: #6E1919;
+  }
+
+  .page {
+    margin-top: 20px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    background-color: #f9f9f9;
+  }
+</style>

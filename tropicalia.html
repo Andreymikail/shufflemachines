@@ -1,0 +1,361 @@
+<div style="text-align: center;">
+  <h2 style="color: white;">Tropicália</h2>
+  <!-- ALL Button -->
+  <button id="startButton" class="round-button">Start</button>
+
+<!-- Theme Selection -->
+  <div style="text-align: left; margin: 20px auto; width: 300px;color: white;">
+    <label><input type="checkbox" id="musiciansCheckbox"> Musicians</label><br>
+    <label><input type="checkbox" id="arrangersCheckbox"> Arrangers &amp; Poets</label><br>
+    <label><input type="checkbox" id="visualCheckbox"> Visual Arts, Cinema &amp; Theater</label><br>
+    <label><input type="checkbox" id="influencesCheckbox"> Influences &amp; Icons</label><br>
+    <label><input type="checkbox" id="albumsCheckbox"> Albums</label><br>
+    <label><input type="checkbox" id="instrumentsCheckbox"> Instruments</label><br>
+  </div>
+
+  <!-- Cards per page selection -->
+  <div>
+    <label for="cardsPerPageInput" style="color: white;">Cards per Page:</label><br>
+    <input type="number" id="cardsPerPageInput" value="5"><br><br>
+  </div>
+
+
+
+<div style="margin-top: 20px;">
+  <div style="display: flex; flex-direction: column; align-items: center;">
+    <div style="margin-bottom: 20px;">
+      <h3>Action</h3>
+      <p id="actionResult" style="color: white;">-</p>
+      <button id="shuffleActionButton" class="shuffle-button">Shuffle</button>
+    </div>
+    <br><br>
+    <div style="margin-bottom: 20px;">
+      <h3>Rules</h3>
+      <p id="rulesResult" style="color: white;">-</p>
+      <button id="shuffleRulesButton" class="shuffle-button">Shuffle</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+  <!-- Cards Display -->
+  <div id="cardsContainer" style="margin-top: 20px;"></div>
+</div>
+
+<script>
+  const actions = [
+"Antropofagia – Devour an opponent's card: copy its Special Ability for this round.",
+"Manifesto Antropófago – Every player must play their next card on the attribute you choose.",
+"Geleia Geral – Mix everything: combine two cards from your hand and use the best value of each attribute.",
+"Panis et Circencis – Every player draws a card; you draw two.",
+"Alegria, Alegria – Add +10 Popularity to your card this round.",
+"Domingo no Parque – Play two cards and keep the better result.",
+"Festival da Record – Popularity decides this round.",
+"Electric Guitar – Your card gains +10 Innovation this round.",
+"March Against the Electric Guitar – Cancel every Innovation bonus played this round.",
+"Booed at the Festival – Your opponent loses -10 Popularity this round.",
+"É Proibido Proibir – Cancel every rule and action played this round.",
+"Divino, Maravilhoso – Your card gains +5 to all attributes.",
+"Happening – Choose the attribute at random; the highest value wins.",
+"Parangolé – Wear the cape: your card cannot be affected by opponent actions this round.",
+"Pop Art – Your card's Popularity counts double this round.",
+"Kitsch & Cafona – The lowest attribute wins this round.",
+"Concrete Poetry – Your opponent must play their shortest-named card.",
+"Chacrinha's Horn – Remove one card your opponent played this round.",
+"Quem Não Se Comunica Se Trumbica – Look at your opponent's card before choosing an attribute.",
+"Bananas & Carmen Miranda – Every player passes a card to the player on their left.",
+"Bossa Nova Roots – Legacy decides this round.",
+"Iê-Iê-Iê – Add +10 Performance to any Band card.",
+"Baião Beat – Every allied card from the Northeast gains +10 Songwriting.",
+"Sgt. Pepper Effect – Your card gains +10 Innovation and +5 Popularity.",
+"Psychedelic Trip – Swap one attribute value with your opponent's card.",
+"Orchestral Arrangement – Add +10 to any attribute of an allied Musician card.",
+"Album Cover Pose – Show your hand: every player must reveal one card.",
+"Contracultura – Your card cannot lose on Innovation this round.",
+"Desbunde – Skip this round without losing your card.",
+"Censorship – Cancel the Special Ability of an opponent's card.",
+"AI-5 – Your opponent sets one card aside for two rounds.",
+"Exile in London – Remove your card from the game for two rounds; when it returns, it gains +15 to all attributes.",
+"Aquele Abraço – Return a card from your discard pile to your hand.",
+"London, London – Trade one card from your hand with any player.",
+"Trio Elétrico – Every player must follow your attribute choice next round.",
+"Doces Bárbaros – Join forces: add the values of two allied cards on one attribute.",
+"Marginália – A card with lower Popularity wins this round.",
+"Superbacana – Win the round automatically if your card has the highest Innovation.",
+"TV Tupi Live Show – Performance decides this round.",
+"Tropicália Lives – Bring back any discarded card and play it immediately.",
+];
+
+  const rules = [
+`Tropicália Progression 1 (Bossa Nova Roots)
+Cmaj7 - A7 - Dm7 - G7
+C major (C, D, E, F, G, A, B)
+D Dorian (D, E, F, G, A, B, C)`,
+`Tropicália Progression 2 (Psychedelic Rock)
+E - D - A - E
+E Mixolydian (E, F#, G#, A, B, C#, D)
+A major (A, B, C#, D, E, F#, G#)`,
+`Tropicália Progression 3 (Baião / Northeast)
+G - F - C - G
+G Mixolydian (G, A, B, C, D, E, F)
+C major (C, D, E, F, G, A, B)`,
+`Tropicália Progression 4 (Iê-Iê-Iê / Jovem Guarda)
+C - Am - F - G
+C major (C, D, E, F, G, A, B)
+A minor (A, B, C, D, E, F, G)`,
+`Tropicália Progression 5 (Samba-Rock)
+Dm7 - G7 - Cmaj7 - A7
+C major (C, D, E, F, G, A, B)
+D Dorian (D, E, F, G, A, B, C)`,
+`Tropicália Progression 6 (Frevo / Carnival March)
+F - C7 - F - Bb
+F major (F, G, A, Bb, C, D, E)
+C Mixolydian (C, D, E, F, G, A, Bb)`,
+`Tropicália Progression 7 (Bolero Kitsch)
+Am - Dm - E7 - Am
+A harmonic minor (A, B, C, D, E, F, G#)
+E Phrygian Dominant (E, F, G#, A, B, C, D)`,
+`Tropicália Progression 8 (Orchestral Pop)
+D - F#m - G - A
+D major (D, E, F#, G, A, B, C#)
+A Mixolydian (A, B, C#, D, E, F#, G)`,
+`Tropicália Progression 9 (Afro-Bahian Groove)
+Am7 - D7 - Am7 - D7
+A Dorian (A, B, C, D, E, F#, G)
+D Mixolydian (D, E, F#, G, A, B, C)`,
+`Tropicália Progression 10 (Toada / Berimbau Drone)
+G - G - F - G
+G Mixolydian (G, A, B, C, D, E, F)
+G major pentatonic (G, A, B, D, E)`,
+`Tropicália Progression 11 (Fuzz Guitar Protest)
+Em - G - A - Em
+E minor pentatonic (E, G, A, B, D)
+E Dorian (E, F#, G, A, B, C#, D)`,
+`Tropicália Progression 12 (Romantic Serenade)
+Fmaj7 - Em7 - Dm7 - Cmaj7
+C major (C, D, E, F, G, A, B)
+F Lydian (F, G, A, B, C, D, E)`,
+`Tropicália Progression 13 (Experimental / Chromatic)
+C - Db - C - B
+C Phrygian (C, Db, Eb, F, G, Ab, Bb)
+C chromatic (all 12 notes)`,
+`Tropicália Progression 14 (Trio Elétrico)
+A - D - E - A
+A major (A, B, C#, D, E, F#, G#)
+E Mixolydian (E, F#, G#, A, B, C#, D)`,
+`Tropicália Progression 15 (Exile Melancholy)
+Dm - Gm - A7 - Dm
+D minor (D, E, F, G, A, Bb, C)
+D harmonic minor (D, E, F, G, A, Bb, C#)`,
+];
+
+const players = [
+{name: "Musician: Caetano Veloso (The Tropicalist Mind)", attributes: {Songwriting: 99, Performance: 92, Popularity: 96, Legacy: 100, Innovation: 100, "Special Ability": "Alegria, Alegria – Walks against the wind: wins automatically against any card with lower Innovation."}},
+{name: "Musician: Gilberto Gil (The Electric Baiano)", attributes: {Songwriting: 98, Performance: 95, Popularity: 95, Legacy: 100, Innovation: 98, "Special Ability": "Domingo no Parque – Brings berimbau and electric guitar together: compare two attributes and keep the sum."}},
+{name: "Musician: Gal Costa (The Divine Voice)", attributes: {Songwriting: 75, Performance: 97, Popularity: 94, Legacy: 98, Innovation: 95, "Special Ability": "Divino, Maravilhoso – Every allied Musician card gains +10 Performance."}},
+{name: "Musician: Tom Zé (The Experimental Inventor)", attributes: {Songwriting: 95, Performance: 88, Popularity: 78, Legacy: 94, Innovation: 100, "Special Ability": "Grande Liquidação – Puts everything on sale: every opponent discards their top card."}},
+{name: "Band: Os Mutantes (The Psychedelic Mutants)", attributes: {Songwriting: 90, Performance: 95, Popularity: 88, Legacy: 97, Innovation: 99, "Special Ability": "Panis et Circencis – Mutates the round: the attribute is chosen after both cards are revealed."}},
+{name: "Musician: Rita Lee (The Queen of Brazilian Rock)", attributes: {Songwriting: 92, Performance: 94, Popularity: 96, Legacy: 98, Innovation: 95, "Special Ability": "Ovelha Negra – Plays against the rules: the lowest attribute wins this round."}},
+{name: "Musician: Arnaldo Baptista (The Mutant Visionary)", attributes: {Songwriting: 90, Performance: 86, Popularity: 72, Legacy: 92, Innovation: 97, "Special Ability": "Lóki? – Confuses the table: every player swaps a card with a random opponent."}},
+{name: "Musician: Sérgio Dias (The Fuzz Guitar Wizard)", attributes: {Songwriting: 82, Performance: 95, Popularity: 72, Legacy: 88, Innovation: 95, "Special Ability": "Golden Guitar – Your card gains +15 Performance this round."}},
+{name: "Musician: Nara Leão (The Muse of Bossa)", attributes: {Songwriting: 70, Performance: 90, Popularity: 88, Legacy: 95, Innovation: 88, "Special Ability": "Bridge of Styles – Connects bossa nova, protest song and Tropicália: copies the best attribute of any card in play."}},
+{name: "Musician: Maria Bethânia (The Voice of Santo Amaro)", attributes: {Songwriting: 70, Performance: 98, Popularity: 94, Legacy: 98, Innovation: 85, "Special Ability": "Doces Bárbaros – Adds +10 to all attributes of any allied Caetano, Gil or Gal card."}},
+{name: "Musician: Jorge Ben (The Samba-Rock Alchemist)", attributes: {Songwriting: 96, Performance: 93, Popularity: 95, Legacy: 97, Innovation: 96, "Special Ability": "País Tropical – Every allied card gains +5 Popularity; your card gains +15."}},
+{name: "Musician: Jards Macalé (The Maldito)", attributes: {Songwriting: 90, Performance: 88, Popularity: 70, Legacy: 88, Innovation: 94, "Special Ability": "Vapor Barato – Escapes the round: leave without losing your card and draw a new one."}},
+{name: "Band: Novos Baianos (The Post-Tropicalist Commune)", attributes: {Songwriting: 92, Performance: 95, Popularity: 90, Legacy: 95, Innovation: 95, "Special Ability": "Acabou Chorare – Joins the band: add the values of two allied cards on one attribute."}},
+{name: "Band: Beat Boys (The Argentine Electric Band)", attributes: {Songwriting: 70, Performance: 88, Popularity: 70, Legacy: 80, Innovation: 88, "Special Ability": "Festival Backing – Your next Musician card gains +10 Performance."}},
+{name: "Musician: Lanny Gordin (The Fuzz Genius)", attributes: {Songwriting: 72, Performance: 95, Popularity: 62, Legacy: 85, Innovation: 96, "Special Ability": "Distorted Solo – Your opponent loses -10 to their chosen attribute."}},
+
+{name: "Arranger: Rogério Duprat (The Tropicalist Maestro)", attributes: {Arrangement: 100, Lyrics: 60, Popularity: 75, Legacy: 97, Innovation: 99, "Special Ability": "Orchestral Collage – Every allied Musician card gains +10 Innovation."}},
+{name: "Arranger: Júlio Medaglia (The Avant-Garde Conductor)", attributes: {Arrangement: 95, Lyrics: 60, Popularity: 65, Legacy: 88, Innovation: 95, "Special Ability": "Tropicália Arrangement – Your card gains +10 to the attribute where it is lowest."}},
+{name: "Arranger: Damiano Cozzella (The Music Composer)", attributes: {Arrangement: 92, Lyrics: 60, Popularity: 58, Legacy: 82, Innovation: 94, "Special Ability": "New Music – Choose the attribute at random; your card gains +10 on it."}},
+{name: "Poet: Torquato Neto (The Anjo Torto)", attributes: {Arrangement: 60, Lyrics: 98, Popularity: 72, Legacy: 94, Innovation: 96, "Special Ability": "Geleia Geral – Mixes everything: compare two attributes and keep the better result."}},
+{name: "Poet: Capinam (The Revolutionary Lyricist)", attributes: {Arrangement: 60, Lyrics: 95, Popularity: 68, Legacy: 88, Innovation: 90, "Special Ability": "Soy Loco por Ti, América – Borrow an opponent's card for one round."}},
+{name: "Poet: Augusto de Campos (The Concrete Critic)", attributes: {Arrangement: 60, Lyrics: 96, Popularity: 65, Legacy: 94, Innovation: 99, "Special Ability": "Balanço da Bossa – Defends the new: cancel any action played against an allied Musician."}},
+{name: "Poet: Haroldo de Campos (The Transcreator)", attributes: {Arrangement: 55, Lyrics: 95, Popularity: 60, Legacy: 94, Innovation: 98, "Special Ability": "Transcreation – Change the attribute after both cards are revealed."}},
+{name: "Poet: Décio Pignatari (The Concrete Pioneer)", attributes: {Arrangement: 55, Lyrics: 94, Popularity: 58, Legacy: 90, Innovation: 97, "Special Ability": "Beba Coca Cola – Turns advertising into poetry: Popularity counts as Innovation this round."}},
+{name: "Poet: Waly Salomão (The Poet of Fa-Tal)", attributes: {Arrangement: 60, Lyrics: 94, Popularity: 70, Legacy: 88, Innovation: 95, "Special Ability": "Fa-Tal – Your next allied Gal Costa or Musician card gains +15 Performance."}},
+
+{name: "Visual Artist: Hélio Oiticica (The Name Giver)", attributes: {"Artistic Vision": 100, Provocation: 98, Popularity: 80, Legacy: 100, Innovation: 100, "Special Ability": "Tropicália Installation – Gives the movement its name: every allied card gains +10 Legacy."}},
+{name: "Visual Artist: Lygia Clark (The Sensorial Artist)", attributes: {"Artistic Vision": 98, Provocation: 92, Popularity: 75, Legacy: 97, Innovation: 99, "Special Ability": "Bichos – Your card changes shape: swap one attribute value with any card in play."}},
+{name: "Visual Artist: Lygia Pape (The Neo-Concrete Weaver)", attributes: {"Artistic Vision": 96, Provocation: 92, Popularity: 70, Legacy: 94, Innovation: 97, "Special Ability": "Divisor – Covers every player: no one can play actions next round."}},
+{name: "Visual Artist: Rubens Gerchman (The Pop Artist)", attributes: {"Artistic Vision": 92, Provocation: 90, Popularity: 72, Legacy: 88, Innovation: 92, "Special Ability": "Album Cover – Every allied Album card gains +10 Legacy."}},
+{name: "Visual Artist: Antonio Dias (The Political Pop Painter)", attributes: {"Artistic Vision": 92, Provocation: 95, Popularity: 68, Legacy: 88, Innovation: 93, "Special Ability": "Note on the Unforeseen Death – Remove one card your opponent played this round."}},
+{name: "Filmmaker: Glauber Rocha (The Cinema Novo Prophet)", attributes: {"Artistic Vision": 99, Provocation: 98, Popularity: 82, Legacy: 99, Innovation: 98, "Special Ability": "Terra em Transe – Throws the table into trance: every player swaps cards with the player on the right."}},
+{name: "Filmmaker: Rogério Sganzerla (The Marginal Cinema Rebel)", attributes: {"Artistic Vision": 94, Provocation: 97, Popularity: 70, Legacy: 92, Innovation: 97, "Special Ability": "O Bandido da Luz Vermelha – Steals one random card from an opponent."}},
+{name: "Filmmaker: Júlio Bressane (The Underground Auteur)", attributes: {"Artistic Vision": 92, Provocation: 94, Popularity: 60, Legacy: 88, Innovation: 96, "Special Ability": "Matou a Família e Foi ao Cinema – Every opponent loses -5 to all attributes this round."}},
+{name: "Filmmaker: Joaquim Pedro de Andrade (The Macunaíma Director)", attributes: {"Artistic Vision": 95, Provocation: 92, Popularity: 78, Legacy: 94, Innovation: 94, "Special Ability": "Macunaíma – The hero without character: change your card's attribute values to match any card in play."}},
+{name: "Theater: José Celso Martinez Corrêa (The Oficina Director)", attributes: {"Artistic Vision": 97, Provocation: 100, Popularity: 78, Legacy: 96, Innovation: 98, "Special Ability": "O Rei da Vela – Crowns your card: it wins any tie and gains +10 Provocation."}},
+
+{name: "Influence: Oswald de Andrade (The Cannibal Ancestor)", attributes: {"Cultural Impact": 98, Provocation: 98, Popularity: 75, Legacy: 100, Innovation: 100, "Special Ability": "Manifesto Antropófago – Devours an opponent's card: add its best attribute to your card."}},
+{name: "Influence: João Gilberto (The Bossa Nova Master)", attributes: {"Cultural Impact": 99, Provocation: 70, Popularity: 92, Legacy: 100, Innovation: 99, "Special Ability": "Chega de Saudade – Calms the table: no attack actions can be played this round."}},
+{name: "Influence: Luiz Gonzaga (The King of Baião)", attributes: {"Cultural Impact": 98, Provocation: 65, Popularity: 95, Legacy: 100, Innovation: 92, "Special Ability": "Asa Branca – Every allied card from the Northeast gains +10 to all attributes."}},
+{name: "Influence: The Beatles (The Sgt. Pepper Spark)", attributes: {"Cultural Impact": 100, Provocation: 80, Popularity: 100, Legacy: 100, Innovation: 98, "Special Ability": "Sgt. Pepper – Every allied Band card gains +10 Innovation."}},
+{name: "Icon: Chacrinha (The Old Warrior of TV)", attributes: {"Cultural Impact": 95, Provocation: 92, Popularity: 98, Legacy: 94, Innovation: 90, "Special Ability": "Quem Não Se Comunica Se Trumbica – Popularity decides the round and is doubled for your card."}},
+{name: "Icon: Carmen Miranda (The Tropical Image)", attributes: {"Cultural Impact": 97, Provocation: 85, Popularity: 97, Legacy: 98, Innovation: 90, "Special Ability": "Tutti Frutti Hat – Every player passes a card to the player on their left."}},
+{name: "Icon: Vicente Celestino (The Old-School Crooner)", attributes: {"Cultural Impact": 85, Provocation: 60, Popularity: 88, Legacy: 88, Innovation: 70, "Special Ability": "Coração Materno – Kitsch becomes art: the lowest attribute wins this round."}},
+{name: "Icon: Guilherme Araújo (The Tropicalist Manager)", attributes: {"Cultural Impact": 88, Provocation: 85, Popularity: 65, Legacy: 88, Innovation: 90, "Special Ability": "Management – Draw two cards and keep one."}},
+];
+
+const albums = [
+{name: "Tropicália ou Panis et Circencis (1968)", attributes: {"Category": "Collective Manifesto Album", "Key Tracks": "Miserere Nobis, Geleia Geral, Baby, Panis et Circencis, Coração Materno"}},
+{name: "Caetano Veloso (1968)", attributes: {"Category": "Solo Album", "Key Tracks": "Tropicália, Alegria, Alegria, Superbacana"}},
+{name: "Gilberto Gil (1968)", attributes: {"Category": "Solo Album", "Key Tracks": "Domingo no Parque, Marginália II, Frevo Rasgado"}},
+{name: "Os Mutantes (1968)", attributes: {"Category": "Band Album", "Key Tracks": "Panis et Circencis, A Minha Menina, Bat Macumba"}},
+{name: "Grande Liquidação (1968)", attributes: {"Category": "Tom Zé Album", "Key Tracks": "São São Paulo, Parque Industrial"}},
+{name: "Gal Costa (1969)", attributes: {"Category": "Solo Album", "Key Tracks": "Baby, Não Identificado, Divino, Maravilhoso"}},
+{name: "Gilberto Gil (1969)", attributes: {"Category": "Solo Album", "Key Tracks": "Cérebro Eletrônico, Aquele Abraço"}},
+{name: "Caetano Veloso (1969)", attributes: {"Category": "Solo Album", "Key Tracks": "Irene, Atrás do Trio Elétrico, Os Argonautas"}},
+];
+
+const instruments = [
+{name: "Electric Guitar", attributes: {"Category": "String Instrument", "Key Features": "Rock Energy, Festival Controversy, Psychedelic Solos"}},
+{name: "Fuzz Pedal", attributes: {"Category": "Guitar Effect", "Key Features": "Distortion, Psychedelic Texture, Raw Sound"}},
+{name: "Berimbau", attributes: {"Category": "Afro-Brazilian Percussion", "Key Features": "Capoeira Roots, Hypnotic Drone, Bahian Identity"}},
+{name: "Violão (Acoustic Guitar)", attributes: {"Category": "String Instrument", "Key Features": "Bossa Nova Beat, Songwriting, Intimate Sound"}},
+{name: "Symphony Orchestra", attributes: {"Category": "Ensemble", "Key Features": "Strings and Brass, Collage Arrangements, Epic Pop"}},
+{name: "Zabumba", attributes: {"Category": "Northeastern Percussion", "Key Features": "Baião Groove, Deep Bass Drum, Forró Roots"}},
+{name: "Hammond Organ", attributes: {"Category": "Keyboard", "Key Features": "Psychedelic Swirl, Soul Sound, Rock Texture"}},
+{name: "Atabaque", attributes: {"Category": "Afro-Brazilian Drum", "Key Features": "Candomblé Rhythms, Hand Percussion, Bahian Roots"}},
+];
+
+  // Card groups linked to their checkboxes
+  const decks = [
+    { checkbox: 'musiciansCheckbox', prefixes: ['Musician:', 'Band:'] },
+    { checkbox: 'arrangersCheckbox', prefixes: ['Arranger:', 'Poet:'] },
+    { checkbox: 'visualCheckbox', prefixes: ['Visual Artist:', 'Filmmaker:', 'Theater:'] },
+    { checkbox: 'influencesCheckbox', prefixes: ['Influence:', 'Icon:'] },
+  ];
+
+  // Shuffle array
+  function shuffleArray(array) {
+    const copy = [...array];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // Function to gather selected decks and shuffle
+  function shuffleCards() {
+    const selectedCards = [];
+
+    // Gather selected decks
+    decks.forEach(deck => {
+      if (document.getElementById(deck.checkbox).checked) {
+        selectedCards.push(...players.filter(p => deck.prefixes.some(prefix => p.name.startsWith(prefix))));
+      }
+    });
+    if (document.getElementById('albumsCheckbox').checked) selectedCards.push(...albums);
+    if (document.getElementById('instrumentsCheckbox').checked) selectedCards.push(...instruments);
+
+    if (selectedCards.length === 0) {
+      alert("Please select at least one theme!");
+      return;
+    }
+
+    // Shuffle selected cards
+    const shuffledCards = shuffleArray(selectedCards);
+
+    // Display shuffled cards with pagination
+    const cardsPerPage = Math.max(1, parseInt(document.getElementById('cardsPerPageInput').value, 10) || 5);
+    displayPaginatedCards(shuffledCards, cardsPerPage);
+  }
+
+  // Function to display paginated cards
+  function displayPaginatedCards(cards, cardsPerPage) {
+    const cardsContainer = document.getElementById('cardsContainer');
+    cardsContainer.innerHTML = ''; // Clear previous content
+
+    for (let i = 0; i < cards.length; i += cardsPerPage) {
+      const pageDiv = document.createElement('div');
+      pageDiv.className = 'page';
+
+      const cardHtml = cards.slice(i, i + cardsPerPage).map(card => `
+        <h3>${card.name}</h3>
+        <p>${Object.entries(card.attributes).map(([key, value]) => `${key.charAt(0).toUpperCase() + key.slice(1)}: ${value}`).join(' | ')}</p>
+      `).join('<br>');
+
+      pageDiv.innerHTML = `<h3>Page ${(i / cardsPerPage) + 1}</h3>${cardHtml}`;
+      cardsContainer.appendChild(pageDiv);
+    }
+  }
+
+  // Function to shuffle Action and Rules
+  function shuffleDeck(deck, resultId) {
+    const randomRule = deck[Math.floor(Math.random() * deck.length)];
+
+  // Substitui as quebras de linha por <br> para o HTML
+  const formattedRule = randomRule.replace(/\n/g, '<br>');
+
+  // Exibe a regra com as quebras de linha no HTML
+  document.getElementById(resultId).innerHTML = formattedRule;
+  }
+
+  // Event listeners for the Shuffle buttons
+  document.getElementById('shuffleActionButton').addEventListener('click', function() {
+    shuffleDeck(actions, 'actionResult');
+  });
+
+  document.getElementById('shuffleRulesButton').addEventListener('click', function() {
+    shuffleDeck(rules, 'rulesResult');
+  });
+
+  // Event listener for the ALL button
+  document.getElementById('startButton').addEventListener('click', function() {
+    shuffleCards(); // Only shuffles cards, not Action and Rules
+  });
+</script>
+
+<style>
+		body {
+  background-color: black;
+}
+  .round-button {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: none;
+    background-color: #E4C58A;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 50px;
+    transition: background-color 0.3s;
+    margin: 20px 0;
+  }
+
+  .round-button:hover {
+    background-color: #6E1919;
+  }
+
+  .shuffle-button {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: none;
+    background-color: #E4C58A;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 40px;
+    transition: background-color 0.3s;
+    margin: 10px 0;
+  }
+
+  .shuffle-button:hover {
+    background-color: #6E1919;
+  }
+
+  .page {
+    margin-top: 20px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    background-color: #f9f9f9;
+  }
+</style>

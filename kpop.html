@@ -1,0 +1,372 @@
+<div style="text-align: center;">
+  <h2 style="color: white;">K-Pop</h2>
+  <!-- ALL Button -->
+  <button id="startButton" class="round-button">Start</button>
+
+<!-- Theme Selection -->
+  <div style="text-align: left; margin: 20px auto; width: 300px;color: white;">
+    <label><input type="checkbox" id="boyGroupsCheckbox"> Boy Groups</label><br>
+    <label><input type="checkbox" id="girlGroupsCheckbox"> Girl Groups</label><br>
+    <label><input type="checkbox" id="soloistsCheckbox"> Soloists &amp; Legends</label><br>
+    <label><input type="checkbox" id="producersCheckbox"> Producers</label><br>
+    <label><input type="checkbox" id="instrumentsCheckbox"> Instruments</label><br>
+  </div>
+
+  <!-- Cards per page selection -->
+  <div>
+    <label for="cardsPerPageInput" style="color: white;">Cards per Page:</label><br>
+    <input type="number" id="cardsPerPageInput" value="5"><br><br>
+  </div>
+
+
+
+<div style="margin-top: 20px;">
+  <div style="display: flex; flex-direction: column; align-items: center;">
+    <div style="margin-bottom: 20px;">
+      <h3>Action</h3>
+      <p id="actionResult" style="color: white;">-</p>
+      <button id="shuffleActionButton" class="shuffle-button">Shuffle</button>
+    </div>
+    <br><br>
+    <div style="margin-bottom: 20px;">
+      <h3>Rules</h3>
+      <p id="rulesResult" style="color: white;">-</p>
+      <button id="shuffleRulesButton" class="shuffle-button">Shuffle</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+  <!-- Cards Display -->
+  <div id="cardsContainer" style="margin-top: 20px;"></div>
+</div>
+
+<script>
+  const actions = [
+"Comeback – Return a card from your discard pile to your hand with +10 Popularity.",
+"Teaser Drop – Look at your opponent's card before choosing an attribute.",
+"All-Kill – Win the round automatically if your card has the highest Popularity in play.",
+"Music Show Win – Add +10 to any attribute of your card this round.",
+"Triple Crown – After winning two rounds in a row, win the third automatically.",
+"Encore Stage – Play again after winning a round.",
+"Killing Part – Double one attribute of your card for this round.",
+"Point Choreography – Performance decides this round.",
+"Center Position – Choose the attribute for every player this round.",
+"Line Distribution – Every player passes a card to the player on their left.",
+"Fancam Goes Viral – Add +15 Popularity to your card this round.",
+"Fanchant – Add +5 to all attributes of your card.",
+"Lightstick Ocean – Every allied card gains +5 Popularity.",
+"Fansign Event – Draw two cards.",
+"Random Play Dance – Choose the attribute at random; the highest value wins.",
+"Relay Dance – Swap your card with the top card of your deck.",
+"Dance Practice Video – Restore all attributes of your card to their original values.",
+"Stage Mix – Combine two of your cards and use the best value of each attribute.",
+"Sub-Unit – Split your turn: play two cards and keep the better result.",
+"Repackage Album – Play the last card you used again.",
+"Photocard Trade – Trade one card from your hand with any player.",
+"Variety Show – The lowest attribute wins this round.",
+"Survival Show – Every player reveals a card; the lowest one is eliminated.",
+"Trainee Days – Your card gains +10 Innovation but -10 Popularity this round.",
+"Debut Showcase – A card played for the first time gains +10 to all attributes.",
+"Rookie of the Year – Your card wins any tie this round.",
+"Daesang – Legacy decides this round, and your card gains +10 Legacy.",
+"World Tour – Draw one card for each round you have won.",
+"Global Collab – Borrow an opponent's card for this round.",
+"Viral Dance Challenge – Every player must compare Performance this round.",
+"Maknae on Top – The card with the lowest Legacy gains +20 to all attributes.",
+"Leader's Speech – Cancel an action played against you.",
+"Aegyo – Your opponent cannot play attack actions next round.",
+"Hiatus – Skip this round without losing your card.",
+"Military Enlistment – Your opponent sets one card aside for two rounds.",
+"Dating Rumor – Your opponent loses -10 Popularity this round.",
+"Sasaeng Alert – Cancel the Special Ability of an opponent's card.",
+"Contract Renewal – Keep your card even if you lose the round.",
+"Concept Change – Change the attribute after both cards are revealed.",
+"Fandom Power – Popularity of every card you hold counts double this round.",
+];
+
+  const rules = [
+`K-Pop Progression 1 (Bright Bubblegum Pop)
+C - G - Am - F
+C major (C, D, E, F, G, A, B)
+G Mixolydian (G, A, B, C, D, E, F)`,
+`K-Pop Progression 2 (Girl Crush / Dark Pop)
+Am - F - C - G
+A minor (A, B, C, D, E, F, G)
+D Dorian (D, E, F, G, A, B, C)`,
+`K-Pop Progression 3 (Retro Synthwave)
+Fm - Db - Ab - Eb
+F minor (F, G, Ab, Bb, C, Db, Eb)
+Bb Dorian (Bb, C, Db, Eb, F, G, Ab)`,
+`K-Pop Progression 4 (Emotional Ballad / Royal Road)
+Fmaj7 - G7 - Em7 - Am7
+C major (C, D, E, F, G, A, B)
+A Aeolian (A, B, C, D, E, F, G)`,
+`K-Pop Progression 5 (Moombahton / Tropical)
+Gm - Eb - Bb - F
+G minor (G, A, Bb, C, D, Eb, F)
+C Dorian (C, D, Eb, F, G, A, Bb)`,
+`K-Pop Progression 6 (EDM Drop / Festival)
+Em - C - G - D
+E minor (E, F#, G, A, B, C, D)
+A Dorian (A, B, C, D, E, F#, G)`,
+`K-Pop Progression 7 (City Pop / R&B)
+Dmaj7 - C#m7 - Bm7 - E7
+A major (A, B, C#, D, E, F#, G#)
+B Dorian (B, C#, D, E, F#, G#, A)`,
+`K-Pop Progression 8 (Hip Hop Concept / Trap)
+Cm - Ab - Bb - Gm
+C minor (C, D, Eb, F, G, Ab, Bb)
+G Phrygian (G, Ab, Bb, C, D, Eb, F)`,
+`K-Pop Progression 9 (Dark Fantasy Concept)
+Dm - Bb - C - A
+D harmonic minor (D, E, F, G, A, Bb, C#)
+A Phrygian Dominant (A, Bb, C#, D, E, F, G)`,
+`K-Pop Progression 10 (Summer Song)
+D - A - Bm - G
+D major (D, E, F#, G, A, B, C#)
+E Dorian (E, F#, G, A, B, C#, D)`,
+`K-Pop Progression 11 (Funk / Disco Revival)
+Am7 - D7 - Am7 - D7
+A Dorian (A, B, C, D, E, F#, G)
+D Mixolydian (D, E, F#, G, A, B, C)`,
+`K-Pop Progression 12 (Jersey Club / Y2K)
+F#m - D - A - E
+F# minor (F#, G#, A, B, C#, D, E)
+B Dorian (B, C#, D, E, F#, G#, A)`,
+`K-Pop Progression 13 (Traditional Fusion)
+Am - G - Em - Am
+A minor pentatonic (A, C, D, E, G)
+C major pentatonic (C, D, E, G, A)`,
+`K-Pop Progression 14 (Band Sound / Pop Rock)
+E - D - A - E
+E Mixolydian (E, F#, G#, A, B, C#, D)
+A major (A, B, C#, D, E, F#, G#)`,
+`K-Pop Progression 15 (Breakup Ballad)
+F - G - Em - Am
+A minor (A, B, C, D, E, F, G)
+C Ionian (C, D, E, F, G, A, B)`,
+];
+
+const players = [
+{name: "Boy Group: H.O.T. (The First Idols)", attributes: {Vocals: 82, Performance: 88, Popularity: 92, Legacy: 98, Innovation: 95, "Special Ability": "Candy Fever – Starts the idol era: every allied card gains +10 Legacy for one round."}},
+{name: "Boy Group: TVXQ (The Gods of the East)", attributes: {Vocals: 95, Performance: 92, Popularity: 92, Legacy: 97, Innovation: 90, "Special Ability": "Mirotic – Hypnotizes the opponent: they must use the attribute you choose."}},
+{name: "Boy Group: Super Junior (The Hallyu Kings)", attributes: {Vocals: 86, Performance: 90, Popularity: 93, Legacy: 96, Innovation: 88, "Special Ability": "Sorry, Sorry – Cancels the last action played and makes the opponent discard a card."}},
+{name: "Boy Group: BIGBANG (The Kings of K-Pop)", attributes: {Vocals: 90, Performance: 92, Popularity: 97, Legacy: 98, Innovation: 97, "Special Ability": "Fantastic Baby – Turns the round into a party: every player draws a card, you draw two."}},
+{name: "Boy Group: SHINee (The Princes of Contemporary)", attributes: {Vocals: 95, Performance: 97, Popularity: 88, Legacy: 95, Innovation: 96, "Special Ability": "Ring Ding Dong – Repeats the same attribute in two consecutive rounds."}},
+{name: "Boy Group: EXO (The Power of Growl)", attributes: {Vocals: 94, Performance: 94, Popularity: 95, Legacy: 95, Innovation: 90, "Special Ability": "Growl – Intimidates the opponent: -10 to their chosen attribute."}},
+{name: "Boy Group: BTS (The Global Phenomenon)", attributes: {Vocals: 92, Performance: 96, Popularity: 100, Legacy: 100, Innovation: 95, "Special Ability": "Dynamite – Wins automatically against any card with lower Popularity."}},
+{name: "Boy Group: GOT7 (The Acrobatic Seven)", attributes: {Vocals: 85, Performance: 93, Popularity: 87, Legacy: 86, Innovation: 85, "Special Ability": "Hard Carry – Adds +10 Performance to every allied card."}},
+{name: "Boy Group: MONSTA X (The Energy Monsters)", attributes: {Vocals: 86, Performance: 92, Popularity: 86, Legacy: 85, Innovation: 86, "Special Ability": "Hero – Saves an allied card from being discarded."}},
+{name: "Boy Group: SEVENTEEN (The Self-Producing Idols)", attributes: {Vocals: 92, Performance: 98, Popularity: 95, Legacy: 92, Innovation: 95, "Special Ability": "Three Units – Plays as vocal, hip hop or performance: chooses the best attribute after seeing the opponent's card."}},
+{name: "Boy Group: NCT 127 (The Neo Culture Unit)", attributes: {Vocals: 88, Performance: 94, Popularity: 88, Legacy: 85, Innovation: 93, "Special Ability": "Kick It – Pushes an opponent's card to the bottom of their deck."}},
+{name: "Boy Group: Stray Kids (The Noise Makers)", attributes: {Vocals: 90, Performance: 96, Popularity: 96, Legacy: 88, Innovation: 96, "Special Ability": "God's Menu – Cooks a new card: take back any discarded card and play it immediately."}},
+{name: "Boy Group: ATEEZ (The Pirate Kings)", attributes: {Vocals: 88, Performance: 98, Popularity: 92, Legacy: 85, Innovation: 90, "Special Ability": "Pirate King – Steals one random card from an opponent."}},
+{name: "Boy Group: TXT (The Fantasy Storytellers)", attributes: {Vocals: 88, Performance: 90, Popularity: 90, Legacy: 83, Innovation: 90, "Special Ability": "Crown – Your card cannot lose on Legacy this round."}},
+{name: "Boy Group: ENHYPEN (The Vampire Concept)", attributes: {Vocals: 86, Performance: 93, Popularity: 90, Legacy: 80, Innovation: 87, "Special Ability": "Given-Taken – Swaps one attribute value with the opponent's card."}},
+
+{name: "Girl Group: S.E.S. (The Original Fairies)", attributes: {Vocals: 88, Performance: 82, Popularity: 88, Legacy: 96, Innovation: 90, "Special Ability": "I'm Your Girl – Gives +10 Legacy to every allied girl group card."}},
+{name: "Girl Group: Fin.K.L (The First Rivals)", attributes: {Vocals: 85, Performance: 82, Popularity: 88, Legacy: 94, Innovation: 85, "Special Ability": "To My Boyfriend – Choose an opponent: you both compare Popularity."}},
+{name: "Girl Group: Girls' Generation (The Nation's Girl Group)", attributes: {Vocals: 90, Performance: 95, Popularity: 97, Legacy: 100, Innovation: 90, "Special Ability": "Gee – Every opponent loses -5 to all attributes this round."}},
+{name: "Girl Group: Wonder Girls (The Retro Pioneers)", attributes: {Vocals: 88, Performance: 88, Popularity: 93, Legacy: 96, Innovation: 93, "Special Ability": "Nobody – Ignores every action played this round."}},
+{name: "Girl Group: 2NE1 (The Girl Crush Originals)", attributes: {Vocals: 92, Performance: 93, Popularity: 94, Legacy: 97, Innovation: 97, "Special Ability": "I Am the Best – Your card wins any tie and gains +5 Popularity."}},
+{name: "Girl Group: KARA (The Hip Dance Queens)", attributes: {Vocals: 84, Performance: 92, Popularity: 90, Legacy: 92, Innovation: 88, "Special Ability": "Mister – Performance decides this round."}},
+{name: "Girl Group: f(x) (The Experimental Pop Squad)", attributes: {Vocals: 88, Performance: 90, Popularity: 85, Legacy: 92, Innovation: 98, "Special Ability": "Electric Shock – Stuns the opponent: they skip their next action."}},
+{name: "Girl Group: Red Velvet (The Red & Velvet Duality)", attributes: {Vocals: 95, Performance: 92, Popularity: 92, Legacy: 93, Innovation: 95, "Special Ability": "Psycho – Plays two concepts: compare two attributes and keep the better result."}},
+{name: "Girl Group: MAMAMOO (The Vocal Queens)", attributes: {Vocals: 99, Performance: 90, Popularity: 88, Legacy: 92, Innovation: 90, "Special Ability": "Live Vocals – Cannot lose on Vocals."}},
+{name: "Girl Group: TWICE (The Point Choreo Queens)", attributes: {Vocals: 86, Performance: 92, Popularity: 97, Legacy: 96, Innovation: 88, "Special Ability": "TT – Every opponent shows their card before you choose the attribute."}},
+{name: "Girl Group: BLACKPINK (The Global Girl Crush)", attributes: {Vocals: 90, Performance: 94, Popularity: 100, Legacy: 98, Innovation: 93, "Special Ability": "DDU-DU DDU-DU – Shoots down an opponent's card: it goes to the bottom of their deck."}},
+{name: "Girl Group: i-dle ((G)I-DLE) (The Self-Made Queens)", attributes: {Vocals: 90, Performance: 92, Popularity: 92, Legacy: 88, Innovation: 96, "Special Ability": "TOMBOY – Changes the attribute after both cards are revealed."}},
+{name: "Girl Group: ITZY (The Teen Crush)", attributes: {Vocals: 84, Performance: 96, Popularity: 90, Legacy: 85, Innovation: 88, "Special Ability": "Dalla Dalla – Your card gains +10 to the attribute where it is lowest."}},
+{name: "Girl Group: aespa (The Metaverse Girls)", attributes: {Vocals: 90, Performance: 94, Popularity: 94, Legacy: 88, Innovation: 97, "Special Ability": "Next Level – Your card gains +10 to all attributes for one round."}},
+{name: "Girl Group: IVE (The Self-Love Anthem)", attributes: {Vocals: 88, Performance: 92, Popularity: 96, Legacy: 87, Innovation: 88, "Special Ability": "I AM – Your card cannot be affected by opponent actions this round."}},
+{name: "Girl Group: NewJeans (The Easy-Listening Wave)", attributes: {Vocals: 88, Performance: 90, Popularity: 96, Legacy: 88, Innovation: 97, "Special Ability": "Hype Boy – Every allied card gains +5 Popularity; your card gains +15."}},
+{name: "Girl Group: LE SSERAFIM (The Fearless Ones)", attributes: {Vocals: 85, Performance: 95, Popularity: 93, Legacy: 85, Innovation: 90, "Special Ability": "ANTIFRAGILE – After losing a round, your next card gains +15 to all attributes."}},
+
+{name: "Legend: Seo Taiji and Boys (The President of Culture)", attributes: {Vocals: 85, Performance: 90, Popularity: 95, Legacy: 100, Innovation: 100, "Special Ability": "Nan Arayo – Rewrites the rules: the attribute is chosen after every card is revealed."}},
+{name: "Soloist: BoA (The Queen of K-Pop)", attributes: {Vocals: 92, Performance: 96, Popularity: 94, Legacy: 98, Innovation: 92, "Special Ability": "No.1 – Plays first every round until she loses."}},
+{name: "Soloist: Rain (The Asian Star)", attributes: {Vocals: 86, Performance: 97, Popularity: 92, Legacy: 94, Innovation: 88, "Special Ability": "It's Raining – Every opponent loses -5 Performance this round."}},
+{name: "Soloist: PSY (The Gangnam Style Phenomenon)", attributes: {Vocals: 82, Performance: 95, Popularity: 99, Legacy: 96, Innovation: 92, "Special Ability": "Gangnam Style – Goes viral: Popularity decides the round and is doubled for your card."}},
+{name: "Soloist: IU (The Nation's Little Sister)", attributes: {Vocals: 98, Performance: 86, Popularity: 98, Legacy: 97, Innovation: 92, "Special Ability": "Good Day – Hits the triple high note: wins automatically on Vocals."}},
+{name: "Soloist: G-Dragon (The Trendsetter)", attributes: {Vocals: 84, Performance: 95, Popularity: 97, Legacy: 98, Innovation: 99, "Special Ability": "POWER – Copies the Special Ability of any card in play."}},
+{name: "Soloist: Taeyang (The Soul Performer)", attributes: {Vocals: 93, Performance: 95, Popularity: 88, Legacy: 90, Innovation: 86, "Special Ability": "Eyes, Nose, Lips – Your card cannot lose on Vocals this round."}},
+{name: "Soloist: Taemin (The Performance Artist)", attributes: {Vocals: 88, Performance: 100, Popularity: 88, Legacy: 92, Innovation: 95, "Special Ability": "Move – Moves your card to the end of the round: plays after every opponent."}},
+{name: "Soloist: Sunmi (The Concept Queen)", attributes: {Vocals: 86, Performance: 93, Popularity: 88, Legacy: 90, Innovation: 94, "Special Ability": "Gashina – Your opponent must discard their highest attribute card."}},
+{name: "Soloist: HyunA (The Bubble Pop Icon)", attributes: {Vocals: 82, Performance: 95, Popularity: 90, Legacy: 90, Innovation: 90, "Special Ability": "Bubble Pop! – Pops an opponent's bonus: cancel every + effect on their card."}},
+{name: "Soloist: Chungha (The Dancing Soloist)", attributes: {Vocals: 88, Performance: 96, Popularity: 85, Legacy: 85, Innovation: 87, "Special Ability": "Gotta Go – Leaves the round without losing the card and draws a new one."}},
+{name: "Soloist: Zico (The Hit Rapper)", attributes: {Vocals: 82, Performance: 90, Popularity: 92, Legacy: 88, Innovation: 94, "Special Ability": "Any Song – Every player must play their next card on the same attribute."}},
+{name: "Soloist: Jay Park (The Crossover King)", attributes: {Vocals: 88, Performance: 95, Popularity: 88, Legacy: 88, Innovation: 92, "Special Ability": "AOMG – Recruits an ally: borrow a Soloist card from the discard pile."}},
+{name: "Soloist: Jungkook (The Golden Maknae)", attributes: {Vocals: 95, Performance: 95, Popularity: 99, Legacy: 90, Innovation: 88, "Special Ability": "Seven – Gains +7 to every attribute this round."}},
+{name: "Soloist: Jennie (The Human Chanel)", attributes: {Vocals: 86, Performance: 92, Popularity: 98, Legacy: 88, Innovation: 90, "Special Ability": "SOLO – Plays alone: ignores every ally and opponent bonus this round."}},
+{name: "Soloist: Lisa (The Dance Machine)", attributes: {Vocals: 82, Performance: 99, Popularity: 98, Legacy: 88, Innovation: 90, "Special Ability": "LALISA – Your card counts its Performance twice this round."}},
+{name: "Soloist: Rosé (The Golden Voice)", attributes: {Vocals: 95, Performance: 86, Popularity: 98, Legacy: 88, Innovation: 88, "Special Ability": "APT. – Brings a global partner: borrow an opponent's card for one round."}},
+
+{name: "Producer: Lee Soo-man (The Culture Technologist)", attributes: {Hitmaking: 90, Production: 88, Popularity: 85, Legacy: 100, Innovation: 98, "Special Ability": "Culture Technology – Every allied card gains +5 to all attributes."}},
+{name: "Producer: Park Jin-young (The Singer-Producer)", attributes: {Hitmaking: 95, Production: 92, Popularity: 90, Legacy: 98, Innovation: 92, "Special Ability": "JYP Nation – Draws one card for every girl group you hold."}},
+{name: "Producer: Teddy Park (The Hit Architect)", attributes: {Hitmaking: 98, Production: 97, Popularity: 85, Legacy: 95, Innovation: 95, "Special Ability": "THEBLACKLABEL – Doubles Popularity for one allied card."}},
+{name: "Producer: Kenzie (The SM Songwriter)", attributes: {Hitmaking: 95, Production: 92, Popularity: 70, Legacy: 94, Innovation: 90, "Special Ability": "Into the New World – Starts a new round: every player draws a new card."}},
+{name: "Producer: Yoo Young-jin (The SMP Mastermind)", attributes: {Hitmaking: 92, Production: 95, Popularity: 70, Legacy: 93, Innovation: 97, "Special Ability": "SM Performance – Every allied boy group card gains +10 Performance."}},
+{name: "Producer: Pdogg (The Bangtan Beatmaker)", attributes: {Hitmaking: 95, Production: 95, Popularity: 72, Legacy: 92, Innovation: 92, "Special Ability": "Studio Partner – Your next Boy Group card gains +10 to all attributes."}},
+{name: "Producer: Bumzu (The Carat Composer)", attributes: {Hitmaking: 92, Production: 93, Popularity: 68, Legacy: 88, Innovation: 90, "Special Ability": "Team Writing – Combines two cards from your hand into one."}},
+{name: "Producer: 3RACHA (The Self-Made Trio)", attributes: {Hitmaking: 92, Production: 94, Popularity: 88, Legacy: 85, Innovation: 96, "Special Ability": "Self-Produced – Ignores every Producer card played by opponents."}},
+{name: "Producer: Black Eyed Pilseung (The Hook Duo)", attributes: {Hitmaking: 96, Production: 92, Popularity: 72, Legacy: 90, Innovation: 90, "Special Ability": "Hook Song – Your opponent must repeat the attribute from the last round."}},
+{name: "Producer: Shinsadong Tiger (The Hook King)", attributes: {Hitmaking: 95, Production: 92, Popularity: 72, Legacy: 92, Innovation: 90, "Special Ability": "Tiger Beat – Adds +10 Popularity to any allied girl group card."}},
+{name: "Producer: Brave Brothers (The Chart Revival)", attributes: {Hitmaking: 92, Production: 90, Popularity: 70, Legacy: 88, Innovation: 86, "Special Ability": "Rollin' – Revives a card from the discard pile with +10 Popularity."}},
+];
+
+const instruments = [
+{name: "Shure SM58 (1966)", attributes: {"Category": "Dynamic Microphone", "Key Features": "Durability, Vocal Clarity, Stage Performance"}},
+{name: "Neumann U87 (1967)", attributes: {"Category": "Studio Microphone", "Key Features": "Studio Standard, Warm Sound, High Sensitivity"}},
+{name: "Headset Microphone", attributes: {"Category": "Stage Microphone", "Key Features": "Hands-Free, Live Vocals While Dancing, Lightweight"}},
+{name: "Wireless In-Ear Monitors", attributes: {"Category": "Stage Monitoring", "Key Features": "Clear Mix, Freedom of Movement, Pitch Control"}},
+{name: "Official Lightstick", attributes: {"Category": "Fan Gear", "Key Features": "Bluetooth Sync, Group Colors, Concert Ocean"}},
+{name: "Roland TR-808 (1980)", attributes: {"Category": "Drum Machine", "Key Features": "Deep Bass Kicks, Iconic Claps, Trap Foundation"}},
+{name: "Yamaha DX7 (1983)", attributes: {"Category": "FM Synthesizer", "Key Features": "Electric Piano, Bright Bells, 80s Pop Sound"}},
+{name: "Roland Juno-106 (1984)", attributes: {"Category": "Analog Synthesizer", "Key Features": "Warm Pads, Retro Chorus, Synthwave Basses"}},
+{name: "Korg Triton (1999)", attributes: {"Category": "Workstation Keyboard", "Key Features": "Sampling, Arpeggiator, Classic 2000s Pop"}},
+{name: "Antares Auto-Tune (1997)", attributes: {"Category": "Pitch Correction Software", "Key Features": "Pitch Correction, Robotic Vocal Effect, Studio Polish"}},
+{name: "FL Studio (1997)", attributes: {"Category": "Digital Audio Workstation", "Key Features": "Pattern Sequencing, Piano Roll, Beatmaking"}},
+{name: "Ableton Live (2001)", attributes: {"Category": "Digital Audio Workstation", "Key Features": "Live Performance, Warping, Electronic Production"}},
+{name: "Native Instruments Maschine (2009)", attributes: {"Category": "Groove Production System", "Key Features": "16 Pads, Sampling, Drum Programming"}},
+{name: "Sennheiser HD 25 (1988)", attributes: {"Category": "Studio Headphones", "Key Features": "Isolation, Durability, Monitoring"}},
+];
+
+  // Card groups linked to their checkboxes
+  const decks = [
+    { checkbox: 'boyGroupsCheckbox', prefixes: ['Boy Group:'] },
+    { checkbox: 'girlGroupsCheckbox', prefixes: ['Girl Group:'] },
+    { checkbox: 'soloistsCheckbox', prefixes: ['Soloist:', 'Legend:'] },
+    { checkbox: 'producersCheckbox', prefixes: ['Producer:'] },
+  ];
+
+  // Shuffle array
+  function shuffleArray(array) {
+    const copy = [...array];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // Function to gather selected decks and shuffle
+  function shuffleCards() {
+    const selectedCards = [];
+
+    // Gather selected decks
+    decks.forEach(deck => {
+      if (document.getElementById(deck.checkbox).checked) {
+        selectedCards.push(...players.filter(p => deck.prefixes.some(prefix => p.name.startsWith(prefix))));
+      }
+    });
+    if (document.getElementById('instrumentsCheckbox').checked) selectedCards.push(...instruments);
+
+    if (selectedCards.length === 0) {
+      alert("Please select at least one theme!");
+      return;
+    }
+
+    // Shuffle selected cards
+    const shuffledCards = shuffleArray(selectedCards);
+
+    // Display shuffled cards with pagination
+    const cardsPerPage = Math.max(1, parseInt(document.getElementById('cardsPerPageInput').value, 10) || 5);
+    displayPaginatedCards(shuffledCards, cardsPerPage);
+  }
+
+  // Function to display paginated cards
+  function displayPaginatedCards(cards, cardsPerPage) {
+    const cardsContainer = document.getElementById('cardsContainer');
+    cardsContainer.innerHTML = ''; // Clear previous content
+
+    for (let i = 0; i < cards.length; i += cardsPerPage) {
+      const pageDiv = document.createElement('div');
+      pageDiv.className = 'page';
+
+      const cardHtml = cards.slice(i, i + cardsPerPage).map(card => `
+        <h3>${card.name}</h3>
+        <p>${Object.entries(card.attributes).map(([key, value]) => `${key.charAt(0).toUpperCase() + key.slice(1)}: ${value}`).join(' | ')}</p>
+      `).join('<br>');
+
+      pageDiv.innerHTML = `<h3>Page ${(i / cardsPerPage) + 1}</h3>${cardHtml}`;
+      cardsContainer.appendChild(pageDiv);
+    }
+  }
+
+  // Function to shuffle Action and Rules
+  function shuffleDeck(deck, resultId) {
+    const randomRule = deck[Math.floor(Math.random() * deck.length)];
+
+  // Substitui as quebras de linha por <br> para o HTML
+  const formattedRule = randomRule.replace(/\n/g, '<br>');
+
+  // Exibe a regra com as quebras de linha no HTML
+  document.getElementById(resultId).innerHTML = formattedRule;
+  }
+
+  // Event listeners for the Shuffle buttons
+  document.getElementById('shuffleActionButton').addEventListener('click', function() {
+    shuffleDeck(actions, 'actionResult');
+  });
+
+  document.getElementById('shuffleRulesButton').addEventListener('click', function() {
+    shuffleDeck(rules, 'rulesResult');
+  });
+
+  // Event listener for the ALL button
+  document.getElementById('startButton').addEventListener('click', function() {
+    shuffleCards(); // Only shuffles cards, not Action and Rules
+  });
+</script>
+
+<style>
+		body {
+  background-color: black;
+}
+  .round-button {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: none;
+    background-color: #E4C58A;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 50px;
+    transition: background-color 0.3s;
+    margin: 20px 0;
+  }
+
+  .round-button:hover {
+    background-color: #6E1919;
+  }
+
+  .shuffle-button {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: none;
+    background-color: #E4C58A;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 40px;
+    transition: background-color 0.3s;
+    margin: 10px 0;
+  }
+
+  .shuffle-button:hover {
+    background-color: #6E1919;
+  }
+
+  .page {
+    margin-top: 20px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    background-color: #f9f9f9;
+  }
+</style>
